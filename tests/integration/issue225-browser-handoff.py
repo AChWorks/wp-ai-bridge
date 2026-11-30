@@ -84,6 +84,9 @@ def exercise(port, ability, admin_password):
     receipt = ability("wp-ai-bridge/private-transfer", {"action": "status", "transfer_id": lease})
     assert receipt["state"] == "verified" and receipt["sha256"] == digest and int(receipt["destination_id"]) == 0
     assert post(up, n, payload)[0] == 403, "Repeated browser upload was accepted"
+    cancelled_upload = ability("wp-ai-bridge/file-handoff-cancel", {"handoff_id": up["handoff_id"]})
+    assert cancelled_upload["state"] == "verified" and cancelled_upload["link_revoked"] and cancelled_upload["transfer_id"] == lease
+    assert status(up)["sha256"] == digest
 
     down = ability("wp-ai-bridge/file-handoff-create", {
         "direction": "download", "transfer_id": lease, "filename": "fixture.bin",
@@ -95,6 +98,18 @@ def exercise(port, ability, admin_password):
     assert int(headers["Content-Length"]) == len(payload)
     assert status(down)["state"] == "download_dispatched"
     assert post(down, n)[0] == 403, "Repeated browser download was accepted"
+    assert ability("wp-ai-bridge/file-handoff-cancel", {"handoff_id": down["handoff_id"]})["state"] == "download_dispatched"
+    # Completed links do not consume concurrent capacity; retain the receipts.
+    capacity = ability("wp-ai-bridge/private-transfer", {"action": "limits"})["max_sessions"]
+    for _ in range(capacity + 1):
+        completed = ability("wp-ai-bridge/file-handoff-create", {"direction": "download", "transfer_id": lease})
+        code, data, _ = post(completed, nonce(completed))
+        assert code == 200 and data == payload and status(completed)["state"] == "download_dispatched"
+    assert status(down)["state"] == "download_dispatched" and status(up)["state"] == "verified"
+    ready = [ability("wp-ai-bridge/file-handoff-create", {"direction": "download", "transfer_id": lease}) for _ in range(capacity)]
+    ability("wp-ai-bridge/file-handoff-create", {"direction": "download", "transfer_id": lease}, expect_success=False)
+    for link in ready:
+        assert ability("wp-ai-bridge/file-handoff-cancel", {"handoff_id": link["handoff_id"]})["state"] == "cancelled"
 
     revoked = ability("wp-ai-bridge/file-handoff-create", {"direction": "download", "transfer_id": lease})
     n = nonce(revoked)
@@ -106,5 +121,20 @@ def exercise(port, ability, admin_password):
     time.sleep(2)
     assert request(expired["url"])[0] == 403
     assert status(expired)["state"] == "expired"
+    # Fill the actual private-byte reservation capacity, not just link capacity.
+    reservations = [ability("wp-ai-bridge/private-transfer", {"action": "begin", "purpose": "media", "total_bytes": 1, "sha256": hashlib.sha256(b"a").hexdigest()})["transfer_id"] for _ in range(capacity - 1)]
+    try:
+        refused = ability("wp-ai-bridge/file-handoff-create", {"direction": "upload", "purpose": "media"})
+        assert post(refused, nonce(refused), payload)[0] == 409
+        rejected = status(refused)
+        assert rejected["state"] == "upload_not_allocated" and rejected["allocation_error"] == "transfer_capacity" and len(rejected["transfer_id"]) == 64
+        ability("wp-ai-bridge/private-transfer", {"action": "status", "transfer_id": rejected["transfer_id"]}, expect_success=False)
+        assert ability("wp-ai-bridge/file-handoff-cancel", {"handoff_id": refused["handoff_id"]})["state"] == "upload_not_allocated"
+    finally:
+        for reservation in reservations:
+            ability("wp-ai-bridge/private-transfer", {"action": "cancel", "transfer_id": reservation})
+    retry = ability("wp-ai-bridge/file-handoff-create", {"direction": "upload", "purpose": "media", "expected_sha256": digest})
+    assert post(retry, nonce(retry), payload)[0] == 200 and status(retry)["sha256"] == digest
+    ability("wp-ai-bridge/private-transfer", {"action": "cancel", "transfer_id": status(retry)["transfer_id"]})
     ability("wp-ai-bridge/private-transfer", {"action": "cancel", "transfer_id": lease})
-    print("PASS: #225 native browser login, explicit confirmation, multipart upload, exact private lease, byte-exact download, nonce/invalid digest/anonymous/replay/cancel/expiry denials.")
+    print("PASS: #225 native browser login, explicit confirmation, multipart upload, exact private lease, byte-exact download, nonce/invalid digest/anonymous/replay/cancel/expiry denials, terminal receipt retention, concurrent admission capacity, confirmed allocation rejection and reuse after capacity reclamation.")

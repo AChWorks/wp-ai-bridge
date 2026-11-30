@@ -92,7 +92,7 @@ final class Browser_Handoff_Page {
 			$this->form( $record, __( 'The selected file could not be verified against the expected integrity.', 'wp-ai-bridge' ), 400 );
 			return;
 		}
-		$claim = $this->handoff->claim( $id );
+		$claim = $this->handoff->claim( $id, $file['name'], $policy['ttl'] );
 		if ( is_wp_error( $claim ) ) {
 			$this->unavailable();
 		}

@@ -514,9 +514,21 @@ final class Site_Design_Abilities {
 					if ( is_wp_error( $snapshot ) ) {
 						return $this->unknown();
 					}
-					$identity                              = $snapshot['identity'];
-					$confirmed                             = ! isset( $input['content'] ) || $input['content'] === $snapshot['stored'];
-					$identity['content_matches_requested'] = $confirmed;
+					$identity = $snapshot['identity'];
+					$matches  = array();
+					foreach ( array( 'content', 'title', 'description', 'area' ) as $field ) {
+						if ( array_key_exists( $field, $input ) ) {
+							$actual = 'content' === $field ? $snapshot['stored'] : $identity[ $field ];
+							// Report normalization as a different readback, not a
+							// confirmed exact request. Core owns the native area.
+							$matches[ $field ] = $input[ $field ] === $actual;
+						}
+					}
+					$confirmed                          = ! in_array( false, $matches, true );
+					$identity['fields_match_requested'] = $matches;
+					if ( isset( $matches['content'] ) ) {
+						$identity['content_matches_requested'] = $matches['content'];
+					}
 				}
 				$this->log->record( $ability, $type, (int) ( $identity['wp_id'] ?? $old_id ), $confirmed, $confirmed ? '' : 'site_design_readback_differs' );
 				$identity['outcome']      = $confirmed ? 'native_readback' : 'native_readback_differs';
@@ -553,6 +565,15 @@ final class Site_Design_Abilities {
 						'settings' => array(),
 					);
 				}
+				// Validate the Core public section schemas before creating a user
+				// record; the native REST controller still owns final validation.
+				$schema = ( new \WP_REST_Global_Styles_Controller() )->get_item_schema();
+				foreach ( $params as $field => $value ) {
+					$validation = rest_validate_value_from_schema( $value, $schema['properties'][ $field ], $field );
+					if ( is_wp_error( $validation ) ) {
+						return $validation;
+					}
+				}
 				$old = json_decode( $before['content'], true );
 				$old = is_array( $old ) ? $old : array();
 				// Core owns global-styles sanitization. Validate the public CSS
@@ -570,7 +591,8 @@ final class Site_Design_Abilities {
 				if ( ! $ready() ) {
 					return $this->denied();
 				}
-				$id = $before['identity']['wp_id'];
+				$id           = $before['identity']['wp_id'];
+				$created_here = ! $id;
 				if ( ! $id ) {
 					if ( $reset ) {
 						return array_merge( $before['identity'], array( 'outcome' => 'already_default' ) );
@@ -581,10 +603,37 @@ final class Site_Design_Abilities {
 						return $this->unknown();
 					}
 				}
-				$result = $this->dispatch( 'POST', '/wp/v2/global-styles/' . $id, $params, 'id' );
+				try {
+					$result = $this->dispatch( 'POST', '/wp/v2/global-styles/' . $id, $params, 'id' );
+				} catch ( \Throwable $error ) {
+					$result = $this->unknown();
+				}
 				if ( is_wp_error( $result ) ) {
 					$this->log->record( $ability, 'wp_global_styles', $id, false, $result->get_error_code() );
-					return $result;
+					if ( ! $created_here ) {
+						return $result;
+					}
+					// Native resolver creation is already a persisted effect.
+					// Do not report the subsequent rejection as no effect, or
+					// delete a native record that another writer may now use.
+					if ( ! $ready() ) {
+						return $this->unknown();
+					}
+					$observed = $this->styles_snapshot( $stylesheet, \WP_Theme_JSON_Resolver::get_user_data_from_wp_global_styles( wp_get_theme(), false ) );
+					if ( ! $ready() || $id !== $observed['identity']['wp_id'] ) {
+						return $this->unknown();
+					}
+					return new WP_Error(
+						'site_design_partial_effect',
+						__( 'The native Global Styles record was created, but its update was not confirmed. Inspect the current stored record before retrying.', 'wp-ai-bridge' ),
+						array_merge(
+							$observed['identity'],
+							array(
+								'outcome'           => 'partial_or_unknown',
+								'native_error_code' => $result->get_error_code(),
+							)
+						)
+					);
 				}
 				$after = $this->styles_snapshot( $stylesheet, \WP_Theme_JSON_Resolver::get_user_data_from_wp_global_styles( wp_get_theme(), false ) );
 				if ( ! $ready() || $id !== $after['identity']['wp_id'] || (int) ( $result['id'] ?? 0 ) !== $id ) {

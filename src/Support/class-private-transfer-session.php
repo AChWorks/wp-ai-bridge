@@ -238,7 +238,7 @@ final class Private_Transfer_Session {
 			return $this->invalid();
 		}
 		$browser = null !== $this->browser_handoff ? $this->browser_record() : false;
-		if ( null !== $this->browser_handoff && ( ! $browser || 'upload' !== $browser['direction'] || '' !== $browser['transfer_id'] || $purpose !== $browser['purpose'] ) ) {
+		if ( null !== $this->browser_handoff && ( ! $browser || 'upload' !== $browser['direction'] || 1 !== preg_match( '/^[a-f0-9]{64}$/D', $browser['transfer_id'] ) || $purpose !== $browser['purpose'] ) ) {
 			return $this->denied();
 		}
 		$root = $this->root();
@@ -318,7 +318,13 @@ final class Private_Transfer_Session {
 				return new WP_Error( 'transfer_disk_insufficient', 'Private temporary storage cannot accommodate the requested active transfer reservation.' );
 			}
 
-			$id   = bin2hex( random_bytes( 32 ) );
+			// Browser claims already committed an exclusive server-generated ID.
+			$id        = $browser ? $browser['transfer_id'] : bin2hex( random_bytes( 32 ) );
+			$now       = time();
+			$expires   = $now + min( $ttl_seconds, PHP_INT_MAX - $now );
+			if ( $browser && ( $this->browser_record() !== $browser || $expires > $browser['retain_until'] ) ) {
+				return $this->denied();
+			}
 			$meta = array(
 				'version'  => 1,
 				'id'       => $id,
@@ -330,7 +336,7 @@ final class Private_Transfer_Session {
 				'chunk'    => $max_chunk,
 				'received' => 0,
 				'sha256'   => $sha256,
-				'expires'  => time() + $ttl_seconds,
+				'expires'  => $expires,
 				'state'    => 'open',
 			);
 			if ( null !== $administration ) {
@@ -810,9 +816,9 @@ final class Private_Transfer_Session {
 		}
 	}
 
-	/** @param string $id Exact opaque transfer ID. @return array<string,mixed>|WP_Error */
-	public function status( $id ) {
-		$loaded = $this->load( $id );
+	/** @param string $id Exact opaque transfer ID. @param bool $nonblocking Do not wait on an active lease. @return array<string,mixed>|WP_Error */
+	public function status( $id, $nonblocking = false ) {
+		$loaded = $this->load( $id, false, $nonblocking );
 		if ( is_wp_error( $loaded ) ) {
 			return $loaded;
 		}
@@ -923,12 +929,10 @@ final class Private_Transfer_Session {
 			$chunk = min( $policy['file'], $policy['chunk'], max( 1, intdiv( max( 1, $policy['request'] - 4096 ) * 3, 4 ) ) );
 			$lease = $this->begin( $grant['purpose'], $bytes, $sha256, $policy['file'], $chunk, $policy['sessions'], $policy['ttl'], $policy['active'] );
 			if ( is_wp_error( $lease ) ) {
+				$this->browser_handoff->reject_upload_allocation( $this->browser_handoff_id, $grant['transfer_id'], $lease->get_error_code() );
 				return $lease;
 			}
-			$id = $lease['id'];
-			if ( ! $this->browser_handoff->bind_upload( $this->browser_handoff_id, $id ) ) {
-				return new WP_Error( 'transfer_outcome_unknown', 'Private upload reservation may exist; inspect the existing handoff before repeating.' );
-			}
+			$id     = $lease['id'];
 			$loaded = $this->load( $id );
 			if ( is_wp_error( $loaded ) ) {
 				return $loaded;

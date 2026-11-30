@@ -8,6 +8,7 @@
 namespace WP_AI_Bridge\Abilities;
 
 use WP_AI_Bridge\Support\Administration_Access;
+use WP_AI_Bridge\Support\Admission_Lock;
 use WP_AI_Bridge\Support\Bounded_Payload;
 use WP_AI_Bridge\Support\Hook_Dispatch_Recovery;
 use WP_AI_Bridge\Support\Mutation_Log;
@@ -111,13 +112,44 @@ final class Additional_CSS_Abilities {
 		return $this->permissions->allowed( Settings::GROUP_SITE_CONFIG, 'edit_theme_options' ) && current_user_can( 'edit_css' );
 	}
 
-	/** @param string $stylesheet Exact theme identity. @return array|WP_Error */
-	private function snapshot( $stylesheet ) {
+	/** @param string $stylesheet Exact theme identity. @param bool $fresh Refresh exact native identity after admission. @return array|WP_Error */
+	private function snapshot( $stylesheet, $fresh = false ) {
 		$theme = wp_get_theme( $stylesheet );
 		if ( ! $theme->exists() || $theme->get_stylesheet() !== $stylesheet ) {
 			return new WP_Error( 'additional_css_theme_not_found', __( 'The exact installed stylesheet was not found.', 'wp-ai-bridge' ) );
 		}
+		if ( $fresh ) {
+			// A request may have warmed Core's custom_css lookup before waiting
+			// for admission (including its cached absent-record sentinel).
+			$query = new \WP_Query(
+				array(
+					'post_type'              => 'custom_css',
+					'post_status'            => get_post_stati(),
+					'name'                   => sanitize_title( $stylesheet ),
+					'posts_per_page'         => 1,
+					'fields'                 => 'ids',
+					'no_found_rows'          => true,
+					'cache_results'          => false,
+					'update_post_meta_cache' => false,
+					'update_post_term_cache' => false,
+					'lazy_load_term_meta'    => false,
+				)
+			);
+			$id    = (int) ( $query->posts[0] ?? 0 );
+			if ( $id ) {
+				wp_cache_delete( $id, 'posts' );
+			}
+			if ( get_stylesheet() === $stylesheet ) {
+				// The exact theme mod may be individually cached or autoloaded.
+				wp_cache_delete( 'theme_mods_' . $stylesheet, 'options' );
+				wp_cache_delete( 'alloptions', 'options' );
+				wp_cache_delete( 'notoptions', 'options' );
+			}
+		}
 		$post = wp_get_custom_css_post( $stylesheet );
+		if ( $fresh && ( $post ? (int) $post->ID : 0 ) !== $id ) {
+			return new WP_Error( 'additional_css_stale', __( 'The CSS state changed or lacks a required continuation identity; inspect it again.', 'wp-ai-bridge' ) );
+		}
 		// Core caches the active CSS post ID and resolves other themes by
 		// sanitized slug. Never overwrite another theme on a stale cache or
 		// sanitization collision.
@@ -218,10 +250,17 @@ final class Additional_CSS_Abilities {
 		if ( preg_match( '#</?\w+#', $css ) || 1 !== preg_match( '//u', $css ) ) {
 			return new WP_Error( 'illegal_markup', __( 'Markup or invalid UTF-8 is not allowed in CSS.', 'wp-ai-bridge' ) );
 		}
+		$lock = Admission_Lock::acquire( 'design' );
+		if ( ! $lock ) {
+			return new WP_Error( 'site_design_busy', __( 'Native design mutation is busy or its admission lock is unavailable; no write was attempted.', 'wp-ai-bridge' ) );
+		}
 		try {
 			return Hook_Dispatch_Recovery::run(
-				function () use ( $input, $origin, $stylesheet, $css, $replace ) {
-					$before = $this->snapshot( $stylesheet );
+				function () use ( $input, $origin, $stylesheet, $css, $replace, $lock ) {
+					if ( ! $lock->is_owned() || ! $this->access->same_context( $origin ) || ! $this->can_update() ) {
+						return $this->denied();
+					}
+					$before = $this->snapshot( $stylesheet, true );
 					if ( is_wp_error( $before ) ) {
 						return $before;
 					}
@@ -234,7 +273,7 @@ final class Additional_CSS_Abilities {
 						return new WP_Error( 'additional_css_preprocessed_required', __( 'The stored CSS has a preprocessed source. Supply the intended source explicitly or use its owning provider workflow.', 'wp-ai-bridge' ) );
 					}
 					$preprocessed = $replace ? ( $input['preprocessed'] ?? '' ) : '';
-					if ( ! $this->access->same_context( $origin ) || ! $this->can_update() ) {
+					if ( ! $lock->is_owned() || ! $this->access->same_context( $origin ) || ! $this->can_update() ) {
 						return $this->denied();
 					}
 					$result = wp_update_custom_css_post(
@@ -248,8 +287,8 @@ final class Additional_CSS_Abilities {
 						$this->log->record( 'wp-ai-bridge/additional-css-update', 'custom_css', 0, false, $result->get_error_code() );
 						return $result;
 					}
-					$after = $this->snapshot( $stylesheet );
-					if ( ! $this->access->same_context( $origin ) || ! $this->can_update() || is_wp_error( $after ) || (int) $result->ID !== $after['identity']['post_id'] ) {
+					$after = $this->snapshot( $stylesheet, true );
+					if ( ! $lock->is_owned() || ! $this->access->same_context( $origin ) || ! $this->can_update() || is_wp_error( $after ) || (int) $result->ID !== $after['identity']['post_id'] ) {
 						return $this->unknown();
 					}
 					$this->log->record( 'wp-ai-bridge/additional-css-update', 'custom_css', $result->ID, true );
@@ -259,13 +298,15 @@ final class Additional_CSS_Abilities {
 							'stored_matches_requested' => $after['stored'] === $css,
 							'preprocessed_matches_requested' => $after['preprocessed'] === $preprocessed,
 							'outcome'                  => 'native_readback',
-							'precondition'             => 'observed_not_atomic',
+							'precondition'             => 'observed_not_atomic_against_external_writers',
 						)
 					);
 				}
 			);
 		} catch ( \Throwable $error ) {
 			return $this->unknown();
+		} finally {
+			$lock->release();
 		}
 	}
 

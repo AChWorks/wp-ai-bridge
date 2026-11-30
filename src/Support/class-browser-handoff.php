@@ -13,7 +13,7 @@ use WP_AI_Bridge\Auth\OAuth_Store;
 use WP_Error;
 
 /**
- * Site-local, bounded non-autoloaded grant metadata. No file bytes, bearer
+ * Site-local, expiring non-autoloaded grant metadata. No file bytes, bearer
  * credentials or server paths are stored here. All transitions serialize
  * through the existing native admission coordinator.
  */
@@ -111,13 +111,16 @@ final class Browser_Handoff {
 		}
 		return $this->mutate(
 			function ( &$records ) use ( $record, $policy ) {
+				$active = 0;
 				foreach ( $records as $id => $entry ) {
-					if ( (int) ( $entry['expires_at'] ?? 0 ) <= time() || ( 'cancelled' === ( $entry['state'] ?? '' ) && empty( $entry['claim_started'] ) ) ) {
+					if ( (int) ( $entry['retain_until'] ?? $entry['expires_at'] ?? 0 ) <= time() ) {
 						unset( $records[ $id ] );
+					} elseif ( in_array( $entry['state'], array( 'ready', 'claimed' ), true ) && empty( $entry['revoked'] ) && $entry['expires_at'] > time() ) {
+						++$active;
 					}
 				}
-				// Existing operator-controlled session count, not a new hard cap.
-				if ( count( $records ) >= $policy['sessions'] ) {
+				// Retained outcome receipts are not concurrent interactions.
+				if ( $active >= $policy['sessions'] ) {
 					return new WP_Error( 'handoff_capacity', __( 'The configured temporary handoff session capacity is reached. Cancel unneeded links or wait for expiry.', 'wp-ai-bridge' ) );
 				}
 				if ( isset( $records[ $record['id'] ] ) || ! $this->current( $record ) ) {
@@ -135,6 +138,18 @@ final class Browser_Handoff {
 		if ( ! $this->mcp_owner( $record ) ) {
 			return $this->denied();
 		}
+		// A worker can stop after durable lease verification but before the
+		// handoff receipt. The exact pre-bound ID recovers that observed effect.
+		if ( 'claimed' === $record['state'] && 'upload' === $record['direction'] && '' !== $record['transfer_id'] ) {
+			$receipt = ( new Private_Transfer_Session( $this->permissions ) )->status( $record['transfer_id'], true );
+			if ( is_array( $receipt ) && 'verified' === $receipt['state'] && $receipt['complete'] ) {
+				$this->finish_upload( $id, $receipt, $record['filename'] );
+				$record = $this->find( $id );
+				if ( ! $this->mcp_owner( $record ) ) {
+					return $this->denied();
+				}
+			}
+		}
 		return $this->present( $record, true );
 	}
 
@@ -146,8 +161,12 @@ final class Browser_Handoff {
 				if ( ! $this->mcp_owner( $record ) ) {
 						return $this->denied();
 				}
-				$record['state'] = 'cancelled';
-				$records[ $id ]  = $record;
+				// Revocation is independent of historical or in-flight effects.
+				$record['revoked'] = true;
+				if ( 'ready' === $record['state'] ) {
+					$record['state'] = 'cancelled';
+				}
+				$records[ $id ] = $record;
 				return $this->present( $record, false );
 			}
 		);
@@ -159,17 +178,26 @@ final class Browser_Handoff {
 		return $record && 'ready' === $record['state'] && $this->current( $record ) ? $record : false;
 	}
 
-	/** @param string $id Opaque grant identifier. @return array|WP_Error Atomic one-use transition. */
-	public function claim( $id ) {
+	/** @param string $id Opaque grant identifier. @param string $filename Native upload filename. @param int|null $lease_ttl Exact upload policy snapshot. @return array|WP_Error Atomic one-use transition. */
+	public function claim( $id, $filename = '', $lease_ttl = null ) {
 		return $this->mutate(
-			function ( &$records ) use ( $id ) {
+			function ( &$records ) use ( $id, $filename, $lease_ttl ) {
 				$record = $this->valid_id( $id ) ? ( $records[ $id ] ?? false ) : false;
 				if ( ! $record || 'ready' !== $record['state'] || ! $this->current( $record ) ) {
 						return $this->denied();
 				}
-				$record['state']         = 'claimed';
-				$record['claim_started'] = true;
-				$records[ $id ]          = $record;
+				// Commit the server-generated lease identity before any allocation.
+				// A failed/uncertain claim never enters the byte store.
+				$record['state']        = 'claimed';
+				// Allocation may start any time before link expiry. Retain the
+				// identity through that entire possible lease lifetime.
+				$ttl                    = $lease_ttl ?? ( new Transfer_Settings() )->bytes()['ttl'];
+				$record['retain_until'] = $record['expires_at'] + min( $ttl, PHP_INT_MAX - $record['expires_at'] );
+				if ( 'upload' === $record['direction'] ) {
+					$record['transfer_id'] = bin2hex( random_bytes( 32 ) );
+					$record['filename']    = self::filename( $filename, 'upload.bin' );
+				}
+				$records[ $id ] = $record;
 				return $record;
 			}
 		);
@@ -178,31 +206,28 @@ final class Browser_Handoff {
 	/** @param string $id Exact grant. @return array|false */
 	public function authorized_claim( $id ) {
 		$record = $this->find( $id );
-		return $record && 'claimed' === $record['state'] && $this->current( $record ) ? $record : false;
+		return $record && 'claimed' === $record['state'] && empty( $record['revoked'] ) && $this->current( $record ) ? $record : false;
 	}
 
-	/**
-	 * Preserve the allocated lease ID for recovery, even when authorization
-	 * was revoked immediately after allocation. Does not grant byte access.
-	 *
-	 * @param string $id Exact grant.
-	 * @param string $transfer_id Newly created private lease.
-	 * @return bool
-	 */
-	public function bind_upload( $id, $transfer_id ) {
-		$result = $this->mutate(
-			function ( &$records ) use ( $id, $transfer_id ) {
+	/** @param string $id Exact grant. @param string $transfer_id Preallocated identity. @param string $code Confirmed pre-effect rejection. @return void */
+	public function reject_upload_allocation( $id, $transfer_id, $code ) {
+		// These begin() errors occur before any new browser lease allocation.
+		// Storage/commit uncertainty must not be reclassified as no effect.
+		if ( ! in_array( $code, array( 'transfer_invalid', 'transfer_denied', 'transfer_capacity', 'transfer_disk_unknown', 'transfer_disk_insufficient' ), true ) ) {
+			return;
+		}
+		$this->mutate(
+			function ( &$records ) use ( $id, $transfer_id, $code ) {
 				$record = $this->valid_id( $id ) ? ( $records[ $id ] ?? false ) : false;
-				if ( ! $this->principal_matches( $record ) || 'upload' !== $record['direction'] ||
-				! in_array( $record['state'], array( 'claimed', 'cancelled' ), true ) || '' !== $record['transfer_id'] || ! $this->valid_id( $transfer_id ) ) {
-						return $this->denied();
+				if ( ! $this->principal_matches( $record ) || 'upload' !== $record['direction'] || 'claimed' !== $record['state'] || $record['transfer_id'] !== $transfer_id ) {
+					return $this->denied();
 				}
-				$record['transfer_id'] = $transfer_id;
-				$records[ $id ]        = $record;
+				$record['state']            = 'upload_not_allocated';
+				$record['allocation_error'] = $code;
+				$records[ $id ]             = $record;
 				return true;
 			}
 		);
-		return true === $result;
 	}
 
 	/** @param string $id Exact grant. @param array $receipt Actual verified lease receipt. @param string $filename Safe display name. @return bool */
@@ -210,12 +235,20 @@ final class Browser_Handoff {
 		$result = $this->mutate(
 			function ( &$records ) use ( $id, $receipt, $filename ) {
 				$record = $this->valid_id( $id ) ? ( $records[ $id ] ?? false ) : false;
-				if ( ! $this->principal_matches( $record ) || 'upload' !== $record['direction'] || 'claimed' !== $record['state'] ||
-				! $this->current( $record ) || $record['transfer_id'] !== $receipt['id'] || 'verified' !== $receipt['state'] || ! $receipt['complete'] ) {
+				if ( ! $this->principal_matches( $record ) || 'upload' !== $record['direction'] ||
+				$record['transfer_id'] !== $receipt['id'] || $record['purpose'] !== $receipt['purpose'] || 'verified' !== $receipt['state'] || ! $receipt['complete'] ||
+				( isset( $record['expected_bytes'] ) && $record['expected_bytes'] !== $receipt['total'] ) ||
+				( isset( $record['expected_sha256'] ) && $record['expected_sha256'] !== $receipt['sha256'] ) ) {
 						return $this->denied();
 				}
+				if ( 'verified' === $record['state'] ) {
+					return true;
+				}
+				if ( 'claimed' !== $record['state'] ) {
+					return $this->denied();
+				}
 				$record['state']           = 'verified';
-				$record['claim_started']   = false;
+				$record['retain_until']    = max( $record['retain_until'] ?? $record['expires_at'], $receipt['expires'] );
 				$record['filename']        = self::filename( $filename, 'upload.bin' );
 				$record['expected_bytes']  = $receipt['total'];
 				$record['expected_sha256'] = $receipt['sha256'];
@@ -234,9 +267,8 @@ final class Browser_Handoff {
 				if ( ! $this->principal_matches( $record ) || 'download' !== $record['direction'] || 'claimed' !== $record['state'] ) {
 						return $this->denied();
 				}
-				$record['state']         = 'download_dispatched';
-				$record['claim_started'] = false;
-				$records[ $id ]          = $record;
+				$record['state'] = 'download_dispatched';
+				$records[ $id ]  = $record;
 				return true;
 			}
 		);
@@ -284,24 +316,29 @@ final class Browser_Handoff {
 	/** @param array $record Stored grant. @param bool $include_link Include only freshly issued link. @return array */
 	private function present( $record, $include_link ) {
 		$state = $record['state'];
-		if ( 'ready' === $state || 'claimed' === $state ) {
+		if ( 'claimed' === $state ) {
+			$state = 'claimed_outcome_pending_or_unknown';
+		} elseif ( 'ready' === $state ) {
 			if ( $record['expires_at'] <= time() ) {
 				$state = 'expired';
 			} elseif ( ! $this->current( $record ) ) {
 				$state = 'authorization_revoked';
-			} elseif ( 'claimed' === $state ) {
-				$state = 'claimed_outcome_pending_or_unknown';
 			}
 		}
 		$result = array(
-			'handoff_id'  => $record['id'],
-			'direction'   => $record['direction'],
-			'purpose'     => $record['purpose'],
-			'state'       => $state,
-			'expires_at'  => $record['expires_at'],
-			'transfer_id' => $record['transfer_id'],
-			'filename'    => $record['filename'],
+			'handoff_id'                   => $record['id'],
+			'direction'                    => $record['direction'],
+			'purpose'                      => $record['purpose'],
+			'state'                        => $state,
+			'expires_at'                   => $record['expires_at'],
+			'link_revoked'                 => ! empty( $record['revoked'] ),
+			'source_authorization_current' => $this->current( $record ),
+			'transfer_id'                  => $record['transfer_id'],
+			'filename'                     => $record['filename'],
 		);
+		if ( isset( $record['allocation_error'] ) ) {
+			$result['allocation_error'] = $record['allocation_error'];
+		}
 		if ( isset( $record['expected_bytes'] ) ) {
 			$result['total_bytes'] = $record['expected_bytes'];
 		}

@@ -6,6 +6,7 @@
  */
 
 return array(
+	'The native Global Styles record was created, but its update was not confirmed. Inspect the current stored record before retrying.' => 'رکورد بومی Global Styles ایجاد شد، اما به‌روزرسانی آن تأیید نشد. پیش از تلاش مجدد، رکورد ذخیره‌شده فعلی را بررسی کنید.',
 	'Read Registered Block Patterns' => 'خواندن الگوهای بلوکی ثبت‌شده',
 	'Searches the current native registered pattern inventory, separately from site-owned reusable blocks. Reads exact insertion markup in resumable UTF-8 byte windows; does not fetch remote pattern catalogs.' => 'فهرست بومی الگوهای ثبت‌شدهٔ فعلی را جدا از بلوک‌های قابل استفادهٔ مجدد متعلق به سایت جست‌وجو می‌کند. نشانه‌گذاری دقیق درج را در بخش‌های بایتی UTF-8 قابل ادامه می‌خواند؛ فهرست الگوهای راه دور را دریافت نمی‌کند.',
 	'Site Read and native pattern editor permission are required.' => 'مجوز خواندن سایت و مجوز بومی ویرایش الگو لازم است.',
