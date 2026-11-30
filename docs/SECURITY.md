@@ -38,25 +38,39 @@ Actual confirmation, download, filesystem replacement and optional user-enabled 
 
 ## Access groups
 
-- **Site Read** — read-only inspection surfaces.
-- **Builder Write** — bounded content/site-building mutations.
-- **Remote Media** - default-off outbound media import; Builder Write and native upload/parent authority remain required.
-- **Live Content** — publishing and other live-state transitions.
-- **Site Configuration** — bounded global configuration.
-- **Sensitive Native Site Settings Read / Write** — separate default-off current-site native option consent, v0.7.0; write additionally requires Site Configuration and native administrator authority.
-- **Sensitive Native Network Settings Read / Write** — separate default-off current-network-owned consent, v0.7.0; network operations also require the corresponding site grants and actual Super Admin/network authority. Ordinary site saves cannot change either network consent.
-- **Advanced Metadata** — protected/private post, term, user, and comment metadata for exact WordPress objects the connected user may edit; disabled by default and intentionally separate from ordinary Site Read/Builder Write access. Authentication/authorization/session/credential state remains excluded from the generic user-meta surface.
-- **Authentication & Credentials** — default-off purpose-specific WordPress Application Password lifecycle through fixed Core REST routes. The generated plaintext credential is returned only once on successful create; stored hashes and reusable credentials are never exposed later.
-- **Code & Extensions** — managed snippets and extension lifecycle.
-- **External Packages** — default-off consent for public HTTPS plugin/theme package installation . It additionally requires Code & Extensions plus exact native plugin/theme installation authority; no generic HTTP/package proxy, local package path, caller-supplied request credentials or automatic activation.
-- **Registered REST Discovery** — default-off bounded inspection of filtered public WordPress REST registrations, requiring native `manage_options`; contract presence never implies execution authority.
-- **High-Trust Registered REST Invocation** — distinct default-off native REST dispatch, requiring native `manage_options` and *all* protected groups and their mapped native capabilities under the current conservative unknown-effects policy. A GET method is not assumed read-only.
-- **Source Editing** — separately enabled installed plugin/theme source read/preview/apply/recovery; executable PHP is administrator-level code trust, not a sandbox.
-- **Native Abilities** — default-off broad trust for registered non-Bridge Core/provider Abilities reached through the WP AI Bridge MCP routes. It is not a sandbox; provider/Core permission checks remain mandatory.
-- **Comments** — default-off bounded standard-comment discovery, replies, and moderation through fixed Core comment REST routes. Permanent deletion additionally requires Users & Destructive.
-- **Users & Destructive** — user administration and destructive operations. Generic post/term/user/comment metadata deletion requires this group in addition to Advanced Metadata.
+Only **Site Read** is enabled by default. The administrator selects grants under [Settings](./USER-GUIDE.md#dashboard-and-settings). The exact operation may need additional groups, native capabilities, provider consent or server policy; see the [Ability reference](./ABILITIES.md) and [advanced administration](./ADMINISTRATION.md).
 
-Only Site Read is enabled by default.
+| Access group | Intended use |
+| --- | --- |
+| **Site Read** | Inspect permitted site, content, media and extensions. |
+| **Database Inspection** | Discover installation/plugin table metadata. |
+| **Sensitive Database Read** | Read exact raw database values, including secrets; also requires Inspection. |
+| **Database Write** | Stage exact bytes and execute typed insert/update batches with recovery; also requires Inspection and Sensitive Read. |
+| **Database Delete** | Authorize typed delete batches and explicit destructive receipt recovery in addition to Database Inspection, Sensitive Database Read and Database Write. |
+| **Database schema changes** | Authorize typed native DDL with explicit preconditions and recovery; DDL is not atomic CAS or rollback. |
+| **Native-account SQL** | Use the database account's actual privileges only with hosting enablement, every database grant and per-execution acknowledgement. |
+| **Builder Write** | Create and edit supported content, Media and Workspace data. |
+| **Remote Media** | Import safe remote media; also requires Builder Write and native upload permission. |
+| **Live Content** | Publish content and change live status when WordPress permits. |
+| **Site Configuration** | Configure supported WordPress and provider settings. |
+| **Sensitive Native Site Settings Read / Write** | Separate native option read/write consent. Write also requires Site Configuration; deletion additionally requires Users & Destructive. |
+| **Sensitive Native Network Settings Read / Write** | Separate network-owned read/write consent, corresponding site grants and actual Super Admin/network authority. Ordinary site saves cannot change network consent. |
+| **Advanced Metadata** | Inspect/update exact authorized post, term, user and comment metadata. Options, Workspace internals, credentials and role/capability/session state are excluded. |
+| **Authentication & Credentials** | Manage WordPress Application Passwords using fixed Core APIs; generated credentials are returned once at creation. |
+| **Code & Extensions** | Perform supported plugin/theme and snippet lifecycle operations. |
+| **External Packages** | Install or deliberately replace plugins/themes from approved HTTPS packages, with Code & Extensions and native installer authority. |
+| **Source Editing** | Read, preview, apply and recover installed plugin/theme source, with Code & Extensions and native source-editor authority; executable PHP is not sandboxed. |
+| **Native Abilities** | Execute registered Core/provider Abilities under their native permissions; broad trust, not a sandbox. |
+| **Registered REST Discovery** | Inspect bounded registered REST contracts with native manage_options; never executes them. |
+| **High-Trust Registered REST Invocation** | Requires manage_options and every protected group and mapped capability under the current unknown-effects policy. A GET is not assumed safe. |
+| **Comments** | Read, reply to and moderate supported comments. Permanent deletion also requires Users & Destructive. |
+| **Users & Destructive** | Administer authorized users/roles and perform destructive actions. Generic object metadata deletion also requires Advanced Metadata. |
+| **Sensitive filesystem read / Filesystem write** | Separate read/write grants for explicitly approved roots and exact file bytes. |
+| **Filesystem deletion and moves / Executable filesystem changes** | Separate destructive and executable-file authority, in addition to the root's permissions and native capabilities. |
+| **Sensitive log access** | Read approved file-log windows and tails, including potentially sensitive contents. |
+| **Scheduler management / Immediate scheduled-action execution** | Separate schedule/cancel and supported immediate-run authority; provider callbacks keep their native effects. |
+| **Full backup export / Full backup restore** | Separate capture and isolated-restore grants, approved scopes and declared quiescence. |
+| **Native appearance and transient settings / Registered Customizer settings** | Separate native configuration and compatible current-theme Customizer authority, plus the required sensitive settings grants. |
 
 ## Native Ability delegation boundary
 
@@ -69,7 +83,7 @@ Disabling Native Abilities takes effect on subsequent Bridge calls because setti
 
 ## Registered REST API delegation (verify the installed release and explicit grants)
 
-Maintained source includes bounded filtered `wp-ai-bridge/rest-routes-read` discovery and guarded `wp-ai-bridge/rest-route-invoke` for **public, locally registered WordPress REST endpoints**, with independent default-off consent groups, the current WordPress principal, native `manage_options` and current Core/provider authorization. The current execution policy additionally requires **every protected Bridge group and mapped native capability**, rather than guessing provider side effects from GET/POST, route names or caller annotations. An installed/registered route is not automatically enabled; revocation is checked on the next execution. These capabilities are merged into source (#119 / PRs #120–#121). Historical published v0.4.2 did not contain them; a newer source candidate or release must be separately identified and is **not proof that Alumni runs it**.
+Maintained source includes bounded filtered `wp-ai-bridge/rest-routes-read` discovery and guarded `wp-ai-bridge/rest-route-invoke` for **public, locally registered WordPress REST endpoints**, with independent default-off consent groups, the current WordPress principal, native `manage_options` and current Core/provider authorization. The current execution policy additionally requires **every protected Bridge group and mapped native capability**, rather than guessing provider side effects from GET/POST, route names or caller annotations. An installed/registered route is not automatically enabled; revocation is checked on the next execution. These capabilities are available in published v0.5.1 and later; verify the installed version and current authorization. Registration is not evidence of successful provider execution.
 
 The exact route, method, concrete same-site path and filtered indexed argument contract must match the unique native Core handler; private/hidden/ambiguous routes, credential/authentication/session endpoints, Bridge control planes, batch fan-out and purpose-specific Core administrator surfaces are excluded. Dispatch uses WordPress REST permission callbacks, validation and provider lifecycle, with finite JSON and safe errors; any post-dispatch failure yields an unknown effect and must not be blindly retried, even for GET. This is not external HTTP, generic filesystem/PHP/SQL, a binary transfer path or a bypass around separately delegated credentials/source editing/package installation. Gateway-side effect classification needs independent validation and belongs to Gateway #130. See [architecture](./ARCHITECTURE.md#registered-wordpress-rest-access-published-guarded-execution-evidence-is-scoped) and [Ability contracts](./ABILITIES.md#guarded-registered-rest-execution-published-119).
 

@@ -20,7 +20,7 @@ Development is evidence-driven: reuse still-valid proof and regenerate only the 
 
 Before rerunning a check, identify what changed since the evidence was produced and whether that change can affect the property the check proved.
 
-- Documentation-only changes under `docs/**` or root Markdown files do not invalidate PHP, WordPress, package, compatibility, or historical regression evidence.
+- Documentation-only changes do not invalidate unaffected PHP, WordPress, compatibility or historical regression evidence. README.md, readme.txt and CHANGELOG.md are packaged; when they change, the next build must validate the updated package contents without replacing an already published asset.
 - A narrow runtime change should first rerun the smallest test that exercises the changed behavior. Do not rerun unrelated historical suites while implementation is still moving.
 - A test/fixture-only change invalidates only the affected test or harness evidence unless it changes a shared test/bootstrap mechanism used by broader assurance.
 - Dependency, build/package, CI workflow, shared authorization/core execution, migration, or other cross-cutting changes use the conservative broader/full fallback because their impact is not safely local.
@@ -41,7 +41,7 @@ Keep an implementation PR in Draft while the candidate is still changing.
 - A new push supersedes older CI for the same PR or branch; stale in-progress runs are cancelled automatically.
 - When a parent/program Issue intentionally owns several coherent child outcomes or remediations, keep the completion PR Draft through that meaningful program slice. Do not manufacture a separate final-assurance/review cycle for every absorbed child or reviewer observation unless a real dependency, rollback, or authority boundary requires it.
 
-Draft and intermediate `synchronize` updates do not run automatic validation jobs. Development uses targeted local checks until the candidate is deliberately marked ready for review. Documentation-only pull requests do not start plugin CI at all.
+Draft and intermediate `synchronize` updates do not run automatic validation jobs. Development uses targeted local checks until the candidate is deliberately marked ready for review. Pull requests containing only paths ignored by the workflow (Markdown files and `docs/**`) do not start plugin CI. Changes to `readme.txt` are not ignored by the current workflow.
 
 Security regression coverage belongs to implementation and CI. Add or adjust deterministic repository tests when a concrete invariant needs coverage, but do not turn every security observation into a separate remote probing session or full-assurance cycle while the implementation is still moving.
 
@@ -49,7 +49,7 @@ Security regression coverage belongs to implementation and CI. Add or adjust det
 
 Mark the PR ready only after implementation, targeted validation, documentation, and self-review are complete enough to freeze a candidate. For a parent/program completion PR, that means the accepted parent cutline is complete, not merely that one absorbed child or remediation commit is ready.
 
-The current `.github/workflows/ci.yml` runs the complete supported WordPress assurance set for **non-draft** pull requests on `opened`, `reopened`, `ready_for_review`, and **every subsequent `synchronize` push** that changes non-ignored paths. Draft PR jobs are skipped by each job's `if` guard. A ready/non-draft code PR currently runs **26 workflow jobs**: **25 assurance jobs** (Quality, **eight** WordPress × MCP Adapter integration combinations, **fourteen** specialized suites and **two** focused MariaDB/MySQL typed-write suites) plus **one** OCI image-supply job. Job counts are descriptive; the workflow file defines the actual required checks. Keep active remediation in Draft and batch local/targeted checks before making a final ready candidate. Path filtering applies to the **cumulative changed-file set of the PR, not just the latest commit**: a docs-only push on a mixed code+docs PR can trigger full CI, while an entirely docs-only PR is ignored. Reuse unaffected technical evidence when legitimate, but still diagnose new failures and meet enforced branch/PR checks.
+The current `.github/workflows/ci.yml` runs the complete supported WordPress assurance set for **non-draft** pull requests on `opened`, `reopened`, `ready_for_review`, and **every subsequent `synchronize` push** that changes non-ignored paths. Draft PR jobs are skipped by each job's `if` guard. A ready/non-draft code PR currently runs **26 workflow jobs**: **25 assurance jobs** (Quality, **eight** WordPress × MCP Adapter integration combinations, **fourteen** specialized suites and **two** focused MariaDB/MySQL typed-write suites) plus **one** OCI image-supply job. Job counts are descriptive; the workflow file defines the actual required checks. Keep active remediation in Draft and batch local/targeted checks before making a final ready candidate. Path filtering applies to the **cumulative changed-file set of the PR, not just the latest commit**: a docs-only push on a mixed code+docs PR can trigger full CI, while a PR containing only ignored paths is not run. Reuse unaffected technical evidence when legitimate, but still diagnose new failures and meet enforced branch/PR checks.
 
 Full assurance includes:
 
@@ -211,7 +211,7 @@ docs/           architecture, security, operation contracts and developer guides
 
 ### Pinned published-predecessor ZIP upgrade regression
 
-For the **v0.8.0 candidate**, validate the real **published v0.7.4 → v0.8.0** replacement path. The predecessor is the official **v0.7.4 `wp-ai-bridge.zip`**, 785242 bytes, pinned by SHA-256 `f83cbf3d3f45f334db10eb39cebed9351d748e04ebd161d46f9f6f5d91377f2c` (the runner checks byte identity; GitHub does not enforce asset immutability). Install the candidate using WordPress Core's normal replacement operation:
+The checked-in runner `bin/run-published-upgrade.sh` pins the genuine published **v0.7.4** predecessor used to qualify v0.8.0. The URL, checksum and expected predecessor version in that runner and its fixture are authoritative. Before qualifying a new release, align the pin with the actual latest published predecessor; do not change the historical release/tag or infer an installed upgrade from CI. Run Core's normal replacement operation:
 
 ```bash
 bash bin/run-published-upgrade.sh 6.9-php8.4-apache
@@ -256,7 +256,7 @@ Official references: [plugin headers](https://developer.wordpress.org/plugins/pl
 3. run the complete supported WordPress assurance set, including the native GitHub stable-release update/disposable Core Upgrader fixture;
 4. merge only after exact-head CI is green;
 5. build the ZIP from the release commit;
-6. create an immutable Git tag and GitHub Release for that commit;
+6. create a Git tag and GitHub Release for that commit; treat published tags/assets as immutable under repository policy, regardless of GitHub's repository setting;
 7. attach the validated `wp-ai-bridge.zip` asset and verify its checksum/metadata and `vX.Y.Z` stable release identity; Core must never offer automatic GitHub source archives.
 
 Do not force-move a published version tag. Use a patch release for post-publication plugin-package changes.

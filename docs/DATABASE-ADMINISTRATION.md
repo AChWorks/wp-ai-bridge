@@ -177,9 +177,9 @@ MariaDB 12.3 currently lacks an operation-specific rename fence qualification. I
 
 The shared internal Administration_Operation_Journal has fixed server-owned schema/filesystem/scheduler/configuration/customizer purposes. Its identity binds scope/blog/network/user/client; SQL or raw values do not enter compact descriptors. It commits prepared, then commits dispatch_armed before exactly one native effect. Existing prepared, armed or completed receipts never issue a new dispatch claim. The original invocation may complete a known undispatched reservation; interrupted/armed/unknown identities never automatically resend. Recover returns the retained state. Observation of matching schema, absence or emptiness cannot establish who caused a change. Essential acknowledged native outcome remains visible even if reporting_pending is true.
 
-## Explicit native-account SQL proposal: wp-ai-bridge/database-native-sql
+## Explicit native-account SQL: wp-ai-bridge/database-native-sql
 
-This source contract introduces a deliberately broader access posture requiring explicit integration approval. It requires the hosting-side constant WP_AI_BRIDGE_ALLOW_NATIVE_ACCOUNT_SQL to be exactly true, every current database grant including Schema and Native Account SQL, actual administrator/Super Admin/network authority and acknowledge_native_account_scope=true on every request. Ordinary existing database grants cannot enable it.
+This published contract uses a deliberately broader access posture requiring explicit administrator and hosting approval. It requires the hosting-side constant WP_AI_BRIDGE_ALLOW_NATIVE_ACCOUNT_SQL to be exactly true, every current database grant including Schema and Native Account SQL, actual administrator/Super Admin/network authority and acknowledge_native_account_scope=true on every request. Ordinary existing database grants cannot enable it.
 
 **Native-account SQL is not installation-confined.** The existing WordPress account may have privileges over other schemas, routines, server files and Bridge authorization/recovery/control storage. This contract does not parse arbitrary SQL into a claimed sandbox. Hosting/account privileges remain the execution boundary. It creates no connection, credentials, PHP/shell proxy, reconnect or hidden multi_query execution.
 
