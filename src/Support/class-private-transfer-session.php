@@ -22,6 +22,10 @@ final class Private_Transfer_Session {
 	private $administration         = null;
 	private $administration_created = array();
 
+	/** Internal browser authorization, never an MCP or caller-supplied identity. */
+	private $browser_handoff    = null;
+	private $browser_handoff_id = '';
+
 	/** @var Permissions */
 	private $permissions;
 
@@ -42,6 +46,19 @@ final class Private_Transfer_Session {
 		$this->permissions = $permissions;
 	}
 
+
+	/** @param Permissions $permissions Existing grants. @param Browser_Handoff $handoff Current browser grant service. @param string $id Opaque grant identifier. @return self */
+	public static function for_browser_handoff( Permissions $permissions, Browser_Handoff $handoff, $id ) {
+		$store                     = new self( $permissions );
+		$store->browser_handoff    = $handoff;
+		$store->browser_handoff_id = $id;
+		return $store;
+	}
+
+	/** @return array|false Current, claimed browser grant, not an OAuth bearer. */
+	private function browser_record() {
+		return null === $this->browser_handoff ? false : $this->browser_handoff->authorized_claim( $this->browser_handoff_id );
+	}
 
 	/** Fixed internal administration factory; no public caller chooses a purpose. */
 	public static function for_administration( Permissions $permissions, $purpose, array $binding ) {
@@ -220,6 +237,10 @@ final class Private_Transfer_Session {
 		) {
 			return $this->invalid();
 		}
+		$browser = null !== $this->browser_handoff ? $this->browser_record() : false;
+		if ( null !== $this->browser_handoff && ( ! $browser || 'upload' !== $browser['direction'] || 1 !== preg_match( '/^[a-f0-9]{64}$/D', $browser['transfer_id'] ) || $purpose !== $browser['purpose'] ) ) {
+			return $this->denied();
+		}
 		$root = $this->root();
 		if ( is_wp_error( $root ) ) {
 			return $root;
@@ -297,19 +318,25 @@ final class Private_Transfer_Session {
 				return new WP_Error( 'transfer_disk_insufficient', 'Private temporary storage cannot accommodate the requested active transfer reservation.' );
 			}
 
-			$id   = bin2hex( random_bytes( 32 ) );
+			// Browser claims already committed an exclusive server-generated ID.
+			$id      = $browser ? $browser['transfer_id'] : bin2hex( random_bytes( 32 ) );
+			$now     = time();
+			$expires = $now + min( $ttl_seconds, PHP_INT_MAX - $now );
+			if ( $browser && ( $this->browser_record() !== $browser || $expires > $browser['retain_until'] ) ) {
+				return $this->denied();
+			}
 			$meta = array(
 				'version'  => 1,
 				'id'       => $id,
 				'purpose'  => $purpose,
 				'blog'     => (int) get_current_blog_id(),
 				'user'     => (int) get_current_user_id(),
-				'client'   => OAuth_Server::authenticated_mcp_client_id(),
+				'client'   => $browser ? $browser['client'] : OAuth_Server::authenticated_mcp_client_id(),
 				'total'    => $total,
 				'chunk'    => $max_chunk,
 				'received' => 0,
 				'sha256'   => $sha256,
-				'expires'  => time() + $ttl_seconds,
+				'expires'  => $expires,
 				'state'    => 'open',
 			);
 			if ( null !== $administration ) {
@@ -789,9 +816,9 @@ final class Private_Transfer_Session {
 		}
 	}
 
-	/** @param string $id Exact opaque transfer ID. @return array<string,mixed>|WP_Error */
-	public function status( $id ) {
-		$loaded = $this->load( $id );
+	/** @param string $id Exact opaque transfer ID. @param bool $nonblocking Do not wait on an active lease. @return array<string,mixed>|WP_Error */
+	public function status( $id, $nonblocking = false ) {
+		$loaded = $this->load( $id, false, $nonblocking );
 		if ( is_wp_error( $loaded ) ) {
 			return $loaded;
 		}
@@ -866,6 +893,134 @@ final class Private_Transfer_Session {
 				return $this->receipt( $meta );
 			} finally {
 				fclose( $file );
+			}
+		} finally {
+			$this->close_meta( $handle );
+		}
+	}
+
+	/**
+	 * Stage one actual PHP browser upload into the ordinary byte lease.
+	 * No webroot move or second file store; publish the offset only after
+	 * a complete native stream copy under the stable lease coordinator.
+	 *
+	 * @param string $path PHP-owned temporary upload (not caller input).
+	 * @param int $bytes Exact validated size.
+	 * @param string $sha256 Exact observed upload digest.
+	 * @param array $policy Existing administrator transfer policy.
+	 * @return array|WP_Error
+	 */
+	public function stage_browser_upload( $path, $bytes, $sha256, $policy ) {
+		$grant = $this->browser_record();
+		if ( ! $grant || 'upload' !== $grant['direction'] || ! is_uploaded_file( $path ) ||
+			$bytes < 0 || $bytes > $policy['file'] || $bytes > wp_max_upload_size() ||
+			( isset( $grant['expected_bytes'] ) && $bytes !== $grant['expected_bytes'] ) ||
+			( isset( $grant['expected_sha256'] ) && $sha256 !== $grant['expected_sha256'] ) ) {
+			return $this->denied();
+		}
+		$source = @fopen( $path, 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen,WordPress.PHP.NoSilencedErrors.Discouraged -- Actual PHP upload temporary file.
+		if ( ! is_resource( $source ) ) {
+			return $this->invalid();
+		}
+		try {
+			if ( ! $this->file_length( $source, $bytes ) ) {
+				return $this->invalid();
+			}
+			$chunk = min( $policy['file'], $policy['chunk'], max( 1, intdiv( max( 1, $policy['request'] - 4096 ) * 3, 4 ) ) );
+			$lease = $this->begin( $grant['purpose'], $bytes, $sha256, $policy['file'], $chunk, $policy['sessions'], $policy['ttl'], $policy['active'] );
+			if ( is_wp_error( $lease ) ) {
+				$this->browser_handoff->reject_upload_allocation( $this->browser_handoff_id, $grant['transfer_id'], $lease->get_error_code() );
+				return $lease;
+			}
+			$id     = $lease['id'];
+			$loaded = $this->load( $id );
+			if ( is_wp_error( $loaded ) ) {
+				return $loaded;
+			}
+			list( $root, $handle, $meta ) = $loaded;
+			try {
+				if ( 'open' !== $meta['state'] || 0 !== $meta['received'] || $bytes !== $meta['total'] || $sha256 !== $meta['sha256'] ) {
+					return $this->invalid();
+				}
+				$destination = $root . '/' . $id . '.bytes';
+				$output      = @fopen( $destination, 'r+b' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen,WordPress.PHP.NoSilencedErrors.Discouraged -- Owned fixed private lease.
+				if ( ! is_resource( $output ) ) {
+					return $this->invalid();
+				}
+				try {
+					if ( ! $this->secure_file( $output, $destination ) || ! $this->file_length( $output, 0 ) ||
+						! $this->allowed( $meta['purpose'] ) ) {
+						return $this->denied();
+					}
+					$written = 0 === $bytes ? 0 : stream_copy_to_stream( $source, $output, $bytes );
+					if ( $bytes !== $written || ! $this->file_length( $source, $bytes ) || ! fflush( $output ) ||
+						( function_exists( 'fsync' ) && ! fsync( $output ) ) || ! $this->file_length( $output, $bytes ) ) {
+						return new WP_Error( 'transfer_outcome_unknown', 'Private upload stream was interrupted; inspect the existing handoff.' );
+					}
+					if ( ! $this->allowed( $meta['purpose'] ) ) {
+						return $this->denied();
+					}
+					$meta['received'] = $bytes;
+					if ( ! $this->save_meta( $handle, $meta ) ) {
+						return new WP_Error( 'transfer_outcome_unknown', 'Private upload receipt could not be committed.' );
+					}
+				} finally {
+					fclose( $output );
+				}
+			} finally {
+				$this->close_meta( $handle );
+			}
+			// Reuse the ordinary exact SHA-256 verification transition.
+			return $this->verify( $id );
+		} finally {
+			fclose( $source );
+		}
+	}
+
+	/**
+	 * Stream an exact verified private lease while retaining its normal lock.
+	 *
+	 * @param string $id Exact lease in the claimed browser grant.
+	 * @param callable $send Trusted response callback, receives resource and receipt.
+	 * @return mixed|WP_Error
+	 */
+	public function with_browser_download( $id, callable $send ) {
+		$grant = $this->browser_record();
+		if ( ! $grant || 'download' !== $grant['direction'] || $id !== $grant['transfer_id'] ) {
+			return $this->denied();
+		}
+		$loaded = $this->load( $id );
+		if ( is_wp_error( $loaded ) ) {
+			return $loaded;
+		}
+		list( $root, $handle, $meta ) = $loaded;
+		try {
+			if ( 'verified' !== $meta['state'] || $meta['received'] !== $meta['total'] ||
+				$meta['total'] !== $grant['expected_bytes'] || $meta['sha256'] !== $grant['expected_sha256'] ||
+				( 'media_read' === $meta['purpose'] && ( empty( $meta['source_id'] ) || 'attachment' !== get_post_type( $meta['source_id'] ) || ! current_user_can( 'read_post', $meta['source_id'] ) ) ) ||
+				( in_array( $meta['purpose'], array( 'wxr_read', 'source_plugin_read', 'source_theme_read' ), true ) && (int) get_current_blog_id() !== ( $meta['source_id'] ?? 0 ) ) ) {
+				return $this->denied();
+			}
+			$path = $this->check_file( $root, $id, $meta );
+			if ( is_wp_error( $path ) ) {
+				return $path;
+			}
+			$stream = @fopen( $path, 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen,WordPress.PHP.NoSilencedErrors.Discouraged -- Exact locked private lease.
+			if ( ! is_resource( $stream ) ) {
+				return $this->invalid();
+			}
+			try {
+				if ( ! $this->secure_file( $stream, $path ) || ! $this->file_length( $stream, $meta['total'] ) ) {
+					return $this->invalid();
+				}
+				$hash = hash_init( 'sha256' );
+				$read = hash_update_stream( $hash, $stream );
+				if ( $meta['total'] !== $read || ! hash_equals( $meta['sha256'], hash_final( $hash ) ) || ! rewind( $stream ) || ! $this->allowed( $meta['purpose'] ) ) {
+					return new WP_Error( 'transfer_source_changed', 'The exact private download could not be verified or is no longer authorized.' );
+				}
+				return $send( $stream, $this->receipt( $meta ) );
+			} finally {
+				fclose( $stream );
 			}
 		} finally {
 			$this->close_meta( $handle );
@@ -1760,6 +1915,10 @@ final class Private_Transfer_Session {
 
 	/** @param string $purpose Explicit caller workflow. @return bool */
 	private function allowed( $purpose ) {
+		if ( null !== $this->browser_handoff ) {
+			$record = $this->browser_record();
+			return $record && $purpose === $record['purpose'] && self::generic_purpose_allowed( $this->permissions, $purpose, $record['client'] );
+		}
 		if ( null !== $this->administration ) {
 			return $this->administration_allowed( $purpose );
 		}
@@ -1795,29 +1954,46 @@ final class Private_Transfer_Session {
 					)
 				);
 		}
+		return self::generic_purpose_allowed( $this->permissions, $purpose, OAuth_Server::authenticated_mcp_client_id() );
+	}
+
+	/**
+	 * Shared native authority for ordinary private transfer purposes.
+	 * The client comes only from verified MCP authentication or a checked
+	 * browser grant; this is an internal predicate, not an authorization API.
+	 *
+	 * @param Permissions $permissions Existing grants.
+	 * @param string $purpose Exact transfer purpose.
+	 * @param string $client Verified current client identity.
+	 * @return bool
+	 */
+	public static function generic_purpose_allowed( Permissions $permissions, $purpose, $client ) {
+		if ( get_current_user_id() < 1 ) {
+			return false;
+		}
 		switch ( $purpose ) {
 			case 'media':
-				return $this->permissions->allowed( Settings::GROUP_BUILDER_WRITE, 'upload_files' );
+				return $permissions->allowed( Settings::GROUP_BUILDER_WRITE, 'upload_files' );
 			case 'media_read':
-				return $this->permissions->allowed( Settings::GROUP_SITE_READ, 'read' );
+				return $permissions->allowed( Settings::GROUP_SITE_READ, 'read' );
 			case 'wxr_read':
-				return $this->permissions->allowed( Settings::GROUP_SITE_CONFIG, 'export' ) &&
+				return $permissions->allowed( Settings::GROUP_SITE_CONFIG, 'export' ) &&
 					( ! is_multisite() || current_user_can( 'manage_network_options' ) );
 			case 'text':
-				return $this->permissions->allowed( Settings::GROUP_BUILDER_WRITE, 'edit_posts' );
+				return $permissions->allowed( Settings::GROUP_BUILDER_WRITE, 'edit_posts' );
 			case 'wxr':
-				return $this->permissions->allowed_all( array( array( Settings::GROUP_SITE_CONFIG, 'import' ), array( Settings::GROUP_BUILDER_WRITE, 'edit_posts' ) ) );
+				return $permissions->allowed_all( array( array( Settings::GROUP_SITE_CONFIG, 'import' ), array( Settings::GROUP_BUILDER_WRITE, 'edit_posts' ) ) );
 			case 'source_plugin':
 			case 'source_plugin_read':
 			case 'source_theme':
 			case 'source_theme_read':
-				if ( '' === OAuth_Server::authenticated_mcp_client_id() ) {
+				if ( '' === $client ) {
 					return false;
 				}
 				$capability = str_starts_with( $purpose, 'source_plugin' ) ? 'edit_plugins' : 'edit_themes';
 				return wp_is_file_mod_allowed( 'wp_ai_bridge_source_editing' ) &&
-					$this->permissions->allowed( Settings::GROUP_CODE_EXTENSIONS, 'read' ) &&
-					$this->permissions->allowed( Settings::GROUP_SOURCE_EDITING, 'read' ) &&
+					$permissions->allowed( Settings::GROUP_CODE_EXTENSIONS, 'read' ) &&
+					$permissions->allowed( Settings::GROUP_SOURCE_EDITING, 'read' ) &&
 					current_user_can( $capability );
 			default:
 				return false;
@@ -2740,9 +2916,11 @@ final class Private_Transfer_Session {
 			return $info;
 		}
 		list( $h, $meta ) = $info;
-		if ( (int) get_current_blog_id() !== $meta['blog'] ||
+		$browser          = null !== $this->browser_handoff ? $this->browser_record() : false;
+		if ( ( null !== $this->browser_handoff && ( ! $browser || $id !== $browser['transfer_id'] || $browser['purpose'] !== $meta['purpose'] ) ) ||
+			(int) get_current_blog_id() !== $meta['blog'] ||
 			(int) get_current_user_id() !== $meta['user'] ||
-			OAuth_Server::authenticated_mcp_client_id() !== $meta['client'] ||
+			( $browser ? $browser['client'] : OAuth_Server::authenticated_mcp_client_id() ) !== $meta['client'] ||
 			! $this->allowed( $meta['purpose'] ) ||
 			( null !== $this->administration && ( $meta['administration'] ?? null ) !== $this->administration ) ||
 			( null !== $this->native_options_scope &&

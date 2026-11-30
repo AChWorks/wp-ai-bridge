@@ -24,7 +24,7 @@ foreach ( $ability_files as $file ) {
 			continue;
 		}
 		++$checked;
-		if ( false === strpos( $line, '$registered[] = wp_register_ability(' ) ) {
+		if ( 1 !== preg_match( '/^\s*\$registered\[\]\s*=\s*wp_register_ability\(/', $line ) ) {
 			$failures[] = sprintf(
 				'%s:%d registers an Ability without collecting the exact Core return object.',
 				str_replace( $root . '/', '', $file ),

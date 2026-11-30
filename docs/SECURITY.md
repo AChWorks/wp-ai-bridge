@@ -162,6 +162,8 @@ Generic content/Gutenberg operations remain limited to their existing eligible e
 
 Media upload accepts bytes and a filename, writes only to a WordPress-generated temporary path, and hands the result to WordPress media/sideload handling. The caller cannot specify a server filesystem path.
 
+Temporary browser file links use a server-owned, site-local, one-use grant referencing the exact original OAuth access artifact by non-bearer fingerprint. The native logged-in WordPress user and session nonce, current approved client/revision and transfer permission remain necessary. GET does not consume the link; claim precedes file effects. Upload verifies the exact PHP-uploaded temporary inode into the existing private lease; download verifies the exact current lease and source authority before streaming an attachment. Link cancellation cannot undo a dispatched download or delete private bytes. No raw bearer, public private path or arbitrary filesystem access is returned. See [the file handoff contract](./LARGE-PAYLOADS.md#temporary-native-browser-file-handoff).
+
 The one-request Base64 `wp-ai-bridge/media-upload` byte limit is the smaller of native `wp_max_upload_size()` and the validated per-site `inline_media_upload_mib` setting (**20 MiB default**, administrator-adjustable up to a finite PHP-memory-derived policy maximum). PHP memory, actual MCP client/HTTP request capacities and WordPress upload handling can impose tighter limits. This inline upload budget does **not** impose a common 20 MiB aggregate limit on separately authorized, purpose-bound `private-transfer` files, which have independent finite resource and security policies.
 
 ## Remote media boundary

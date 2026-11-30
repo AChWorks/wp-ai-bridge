@@ -9,8 +9,6 @@ source "$root/bin/ci-official-mcp-adapter.sh"
 temp="$(mktemp -d)"
 trap 'rm -rf -- "$temp"' EXIT
 mkdir -p "$temp/wpai-ci-images"
-archive="$temp/wpai-ci-images/wpai-ci-mcp-adapter-0.7.0.zip"
-cp -- "${RUNNER_TEMP:?}/wpai-ci-mcp-adapter-0.7.0.zip" "$archive"
 received="$temp/wordpress-received.zip"
 
 mock_compose() {
@@ -18,27 +16,32 @@ mock_compose() {
     cp -- "$2" "$received"
 }
 compose=(mock_compose)
-package='https://github.com/WordPress/mcp-adapter/releases/download/v0.7.0/mcp-adapter.zip'
+for version in 0.7.0 0.7.2; do
+    archive="$temp/wpai-ci-images/wpai-ci-mcp-adapter-${version}.zip"
+    cp -- "${RUNNER_TEMP:?}/wpai-ci-mcp-adapter-${version}.zip" "$archive"
+    package="https://github.com/WordPress/mcp-adapter/releases/download/v${version}/mcp-adapter.zip"
 
-if [[ "$(GITHUB_ACTIONS=false wpai_ci_mcp_adapter_package "$package")" != "$package" ]]; then
-    echo 'ERROR: local/non-CI dependency behavior changed.' >&2
-    exit 1
-fi
+    if [[ "$(GITHUB_ACTIONS=false wpai_ci_mcp_adapter_package "$package")" != "$package" ]]; then
+        echo 'ERROR: local/non-CI dependency behavior changed.' >&2
+        exit 1
+    fi
 
-actual="$(GITHUB_ACTIONS=true RUNNER_TEMP="$temp" wpai_ci_mcp_adapter_package "$package")"
-if [[ "$actual" != '/var/www/html/wpai-ci-mcp-adapter.zip' ]] || ! cmp -s "$received" "$archive"; then
-    echo 'ERROR: verified CI Adapter bytes were not copied to the disposable WordPress node.' >&2
-    exit 1
-fi
+    actual="$(GITHUB_ACTIONS=true RUNNER_TEMP="$temp" wpai_ci_mcp_adapter_package "$package")"
+    if [[ "$actual" != '/var/www/html/wpai-ci-mcp-adapter.zip' ]] || ! cmp -s "$received" "$archive"; then
+        echo 'ERROR: verified CI Adapter bytes were not copied to the disposable WordPress node.' >&2
+        exit 1
+    fi
 
-# Tampering must fail before a Compose copy, never fall back to remote.
-rm -f "$received"
-printf '\nCORRUPTED\n' >> "$archive"
-if (GITHUB_ACTIONS=true RUNNER_TEMP="$temp" wpai_ci_mcp_adapter_package "$package" >/dev/null 2>&1); then
-    echo 'ERROR: corrupted CI Adapter package was accepted.' >&2
-    exit 1
-fi
-test ! -e "$received"
+    # Tampering must fail before a Compose copy, never fall back to remote.
+    rm -f "$received"
+    printf '\nCORRUPTED\n' >> "$archive"
+    if (GITHUB_ACTIONS=true RUNNER_TEMP="$temp" wpai_ci_mcp_adapter_package "$package" >/dev/null 2>&1); then
+        echo 'ERROR: corrupted CI Adapter package was accepted.' >&2
+        exit 1
+    fi
+    test ! -e "$received"
+
+done
 
 if (GITHUB_ACTIONS=true RUNNER_TEMP="$temp" wpai_ci_mcp_adapter_package \
     'https://github.com/WordPress/mcp-adapter/releases/download/v9.9.9/mcp-adapter.zip' >/dev/null 2>&1); then

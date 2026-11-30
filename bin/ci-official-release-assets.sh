@@ -49,6 +49,10 @@ fetch_asset wpai-ci-mcp-adapter-0.7.1.zip \
     WordPress/mcp-adapter/releases/assets/646782960 \
     441723 c8bc28f83d3c39beffa2add4f6becc0b1ae54097df433697d1dbe6520a80d769 \
     https://github.com/WordPress/mcp-adapter/releases/download/v0.7.1/mcp-adapter.zip
+fetch_asset wpai-ci-mcp-adapter-0.7.2.zip \
+    WordPress/mcp-adapter/releases/assets/768438686 \
+    443592 baab734f26bd347a87947d141bb0728a8594ab7f17af03d2ae2e95e31d828b5b \
+    https://github.com/WordPress/mcp-adapter/releases/download/v0.7.2/mcp-adapter.zip
 fetch_asset wpai-ci-action-scheduler-3.9.3.zip \
     woocommerce/action-scheduler/releases/assets/273006744 \
     206917 7c9fd7c37676f4032fbf4c29fae1fb6e37b7de94c94dbb1f56b10c711ee15432 \

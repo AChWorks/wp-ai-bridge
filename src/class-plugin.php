@@ -111,6 +111,8 @@ final class Plugin {
 		add_action( 'admin_menu', array( $administration_page, 'redirect_legacy' ), 1000 );
 		add_action( 'admin_menu', array( $administration_page, 'register_menu' ), 20 );
 		add_action( 'admin_post_wpai_administration_configuration', array( $administration_page, 'save_configuration' ) );
+		add_action( 'admin_post_wpai_file_handoff', array( $this, 'handle_browser_handoff' ) );
+		add_action( 'admin_post_nopriv_wpai_file_handoff', array( $this, 'handle_browser_handoff' ) );
 		add_action( 'admin_post_wpai_workspace_export', array( $this->settings_page, 'handle_export' ) );
 		add_action( 'admin_post_wpai_native_network_write', array( $this->settings_page, 'handle_native_network_write' ) );
 		add_action( 'admin_post_wpai_native_network_read', array( $this->settings_page, 'handle_native_network_read' ) );
@@ -119,6 +121,11 @@ final class Plugin {
 		add_filter( 'plugin_action_links_' . plugin_basename( WP_AI_BRIDGE_FILE ), array( $this, 'plugin_action_links' ) );
 		add_action( 'wp_abilities_api_categories_init', array( $this->registrar, 'register_category' ) );
 		add_action( 'wp_abilities_api_init', array( $this->registrar, 'register_abilities' ), 100 );
+	}
+
+	/** @return void Lazy native browser handoff endpoint. */
+	public function handle_browser_handoff() {
+		( new \WP_AI_Bridge\Admin\Browser_Handoff_Page( $this->permissions ) )->handle();
 	}
 
 	/**

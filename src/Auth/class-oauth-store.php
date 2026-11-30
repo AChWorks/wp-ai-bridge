@@ -159,6 +159,45 @@ final class OAuth_Store {
 	}
 
 	/**
+	 * Internal, non-bearer reference to an already authenticated access artifact.
+	 * A reference cannot authenticate MCP or mint tokens.
+	 *
+	 * @param string $token Authenticated opaque access token.
+	 * @return array|false
+	 */
+	public function access_reference( $token ) {
+		$parsed = $this->parse( self::TYPE_ACCESS, $token );
+		return false === $parsed ? false : array(
+			'selector'    => $parsed[0],
+			'fingerprint' => hash( 'sha256', $this->hash_secret( $parsed[1] ) ),
+		);
+	}
+
+	/**
+	 * Recheck an exact source artifact for browser handoff revocation.
+	 * Never return its stored credential hash or any bearer.
+	 *
+	 * @param array $reference Internal server-owned reference.
+	 * @return array|false
+	 */
+	public function read_access_reference( $reference ) {
+		if ( ! is_array( $reference ) || ! is_string( $reference['selector'] ?? null ) ||
+			1 !== preg_match( '/^[A-Za-z0-9_-]{20,40}$/D', $reference['selector'] ) ||
+			! is_string( $reference['fingerprint'] ?? null ) || 1 !== preg_match( '/^[a-f0-9]{64}$/D', $reference['fingerprint'] ) ) {
+			return false;
+		}
+		$record = $this->read_artifact_record( self::TYPE_ACCESS, $reference['selector'] );
+		if ( ! is_array( $record ) || ! is_string( $record['secret_hash'] ?? null ) ||
+			(int) ( $record['expires_at'] ?? 0 ) <= time() ||
+			! hash_equals( $this->instance_id(), (string) ( $record['instance_id'] ?? '' ) ) ||
+			! hash_equals( $reference['fingerprint'], hash( 'sha256', $record['secret_hash'] ) ) ) {
+			return false;
+		}
+		unset( $record['secret_hash'], $record['instance_id'], $record[ self::REFRESH_RECOVERY_CLAIM ] );
+		return $record;
+	}
+
+	/**
 	 * Acquires the per-source refresh recovery lock.
 	 *
 	 * The lock name is derived from a keyed digest of the complete opaque refresh

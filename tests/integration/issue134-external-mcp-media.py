@@ -14,6 +14,7 @@ import secrets
 import ssl
 import sys
 import zipfile
+import os
 
 assert len(sys.argv) == 3, "Requires disposable HTTPS port and token file"
 port = int(sys.argv[1])
@@ -196,6 +197,16 @@ assert session, "Native authenticated MCP session ID missing"
 rpc("notifications/initialized", notify=True)
 tools, _ = rpc("tools/list", {})
 assert "mcp-adapter-execute-ability" in {tool["name"] for tool in tools["result"]["tools"]}
+
+# Reuse this isolated HTTPS fixture and its authenticated client.
+from importlib.machinery import SourceFileLoader
+browser_password = os.environ.get("WPAI225_DISPOSABLE_BROWSER_PASSWORD")
+if browser_password:
+    browser_test = SourceFileLoader("wpai225_browser", os.path.join(os.path.dirname(__file__), "issue225-browser-handoff.py")).load_module()
+    browser_test.exercise(port, ability, browser_password)
+if os.environ.get("WPAI225_BROWSER_ONLY") == "1":
+    assert browser_password, "Disposable login password required"
+    sys.exit(0)
 
 policy = ability("wp-ai-bridge/private-transfer", {"action": "limits"})
 assert int(policy["max_file_bytes"]) >= 512 * 1024

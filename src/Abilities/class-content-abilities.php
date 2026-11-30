@@ -78,6 +78,49 @@ final class Content_Abilities {
 		);
 
 		$registered[] = wp_register_ability(
+			'wp-ai-bridge/content-duplicate',
+			array(
+				'label'               => __( 'Duplicate Content as Independent Draft', 'wp-ai-bridge' ),
+				'description'         => __( 'Copies ordinary native authoring content into an independent draft with selected taxonomy and media references. Does not clone provider metadata, credentials, identities, publication state or revisions. Use an owning provider operation for specialized records.', 'wp-ai-bridge' ),
+				'category'            => Registrar::CATEGORY,
+				'input_schema'        => array(
+					'type'                 => 'object',
+					'properties'           => array(
+						'id'                    => array(
+							'type'    => 'integer',
+							'minimum' => 1,
+						),
+						'title'                 => array( 'type' => 'string' ),
+						'taxonomies'            => array(
+							'type'        => 'array',
+							'items'       => array( 'type' => 'string' ),
+							'uniqueItems' => true,
+						),
+						'expected_modified_gmt' => array(
+							'type'      => 'string',
+							'minLength' => 1,
+						),
+						'expected_state_hash'   => array(
+							'type'    => 'string',
+							'pattern' => '^[0-9a-f]{64}$',
+						),
+						'operation_id'          => array(
+							'type'      => 'string',
+							'minLength' => 8,
+							'maxLength' => 128,
+						),
+					),
+					'required'             => array( 'id', 'expected_modified_gmt', 'expected_state_hash', 'operation_id' ),
+					'additionalProperties' => false,
+				),
+				'output_schema'       => array( 'type' => 'object' ),
+				'permission_callback' => array( $this, 'can_duplicate' ),
+				'execute_callback'    => array( $this, 'duplicate' ),
+				'meta'                => $this->meta( false, false, false ),
+			)
+		);
+
+		$registered[] = wp_register_ability(
 			'wp-ai-bridge/content-delete',
 			array(
 				'label'               => __( 'Trash or Delete Content', 'wp-ai-bridge' ),
@@ -271,6 +314,196 @@ final class Content_Abilities {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Core authoring eligibility, not a promise to clone a provider object.
+	 *
+	 * @param array $input Exact source selection.
+	 * @return bool
+	 */
+	public function can_duplicate( $input ) {
+		if ( ! is_array( $input ) || empty( $input['id'] ) || ! $this->permissions->allowed_all( array( array( Settings::GROUP_SITE_READ, 'read' ), array( Settings::GROUP_BUILDER_WRITE, 'read' ) ) ) ) {
+			return false;
+		}
+		$post = get_post( (int) $input['id'] );
+		if ( ! $post || ! current_user_can( 'edit_post', $post->ID ) || in_array( $post->post_status, array( 'auto-draft', 'trash', 'inherit' ), true ) ) {
+			return false;
+		}
+		$type = $this->editable_post_type( $post->post_type );
+		if ( ! $type || ( ! in_array( $post->post_type, array( 'post', 'page' ), true ) && ( ! $type->public && ! $type->publicly_queryable ) ) || ! post_type_supports( $post->post_type, 'editor' ) ) {
+			return false;
+		}
+		// A specialized REST controller is evidence of an owning provider
+		// contract. Do not copy its records through generic authoring fields.
+		if ( $type->show_in_rest ) {
+			$controller = $type->get_rest_controller();
+			if ( ! $controller || 'WP_REST_Posts_Controller' !== get_class( $controller ) ) {
+				return false;
+			}
+		}
+		return current_user_can( $type->cap->create_posts ?? $type->cap->edit_posts );
+	}
+
+	/** @param array $input Exact source and stable creation key. @return array|WP_Error */
+	public function duplicate( $input ) {
+		if ( ! $this->can_duplicate( $input ) ) {
+			return $this->duplicate_denied();
+		}
+		return \WP_AI_Bridge\Support\Create_Claim::run(
+			'content-duplicate',
+			$input,
+			array( $this, 'can_duplicate' ),
+			function ( $clean ) {
+				return \WP_AI_Bridge\Support\Hook_Dispatch_Recovery::run(
+					function () use ( $clean ) {
+						return $this->duplicate_native( $clean );
+					}
+				);
+			},
+			function ( $id, $clean ) {
+				$source = get_post( (int) $clean['id'] );
+				$post   = get_post( $id );
+				if ( ! $source || ! $post || $source->post_type !== $post->post_type || ! current_user_can( 'edit_post', $id ) ) {
+					return null;
+				}
+				$result                   = $this->compact_post_identity( $post );
+				$result['omitted_fields'] = array_values( array_diff( $result['omitted_fields'], array( 'status' ) ) );
+				return array_merge(
+					$result,
+					array(
+						'status'    => $post->post_status,
+						'source_id' => (int) $source->ID,
+						'outcome'   => 'historical_current_readback',
+					)
+				);
+			}
+		);
+	}
+
+	/** @param array $input Validated duplicate request. @return array|WP_Error */
+	private function duplicate_native( $input ) {
+		$access = new \WP_AI_Bridge\Support\Administration_Access( $this->permissions );
+		$origin = $access->context();
+		$source = get_post( (int) $input['id'] );
+		$check  = $this->check_expected_identity( $source, $input['expected_modified_gmt'], $input['expected_state_hash'] );
+		if ( is_wp_error( $check ) ) {
+			return $check;
+		}
+		$tax_input  = array();
+		$omitted    = array();
+		$registered = get_object_taxonomies( $source->post_type, 'objects' );
+		$selected   = $input['taxonomies'] ?? null;
+		if ( null !== $selected && array_diff( $selected, array_keys( $registered ) ) ) {
+			return $this->duplicate_invalid();
+		}
+		foreach ( $registered as $name => $taxonomy ) {
+			if ( null !== $selected && ! in_array( $name, $selected, true ) ) {
+				$omitted[] = $name;
+				continue;
+			}
+			if ( ( ! $taxonomy->public && ! $taxonomy->show_in_rest ) || ! current_user_can( $taxonomy->cap->assign_terms ) ) {
+				if ( null !== $selected ) {
+					return $this->duplicate_denied();
+				}
+				$omitted[] = $name;
+				continue;
+			}
+			$terms = wp_get_object_terms( $source->ID, $name, array( 'fields' => 'ids' ) );
+			if ( is_wp_error( $terms ) ) {
+				return $terms;
+			}
+			$ids = array_map( 'intval', $terms );
+			sort( $ids, SORT_NUMERIC );
+			$tax_input[ $name ] = $ids;
+		}
+		ksort( $tax_input, SORT_STRING );
+		$parent = (int) $source->post_parent;
+		if ( $parent && ! current_user_can( 'read_post', $parent ) ) {
+			return $this->duplicate_denied();
+		}
+		$media = (int) get_post_thumbnail_id( $source->ID );
+		if ( $media && ( ! current_user_can( 'read_post', $media ) || ! wp_attachment_is_image( $media ) ) ) {
+			return $this->duplicate_denied();
+		}
+		$template = (string) get_page_template_slug( $source->ID );
+		if ( '' !== $template && 'default' !== $template && ! array_key_exists( $template, wp_get_theme()->get_page_templates( $source, $source->post_type ) ) ) {
+			return $this->duplicate_invalid();
+		}
+		$data = array(
+			'post_type'    => $source->post_type,
+			'post_status'  => 'draft',
+			'post_author'  => $origin['user'],
+			'post_title'   => $input['title'] ?? $source->post_title,
+			'post_content' => $source->post_content,
+			'post_excerpt' => $source->post_excerpt,
+			'post_parent'  => $parent,
+			'menu_order'   => (int) $source->menu_order,
+			'tax_input'    => $tax_input,
+		);
+		if ( '' !== $template ) {
+			$data['page_template'] = $template;
+		}
+		if ( ! $access->same_context( $origin ) || ! $this->can_duplicate( $input ) || is_wp_error( $this->check_expected_identity( get_post( $source->ID ), $input['expected_modified_gmt'], $input['expected_state_hash'] ) ) ) {
+			return $this->duplicate_denied();
+		}
+		// Native creation owns slugs, timestamps, user, validation and hooks.
+		// No source meta map, GUID, revision, password or provider identity.
+		$id = wp_insert_post( wp_slash( $data ), true );
+		if ( is_wp_error( $id ) ) {
+			return $id;
+		}
+		if ( ! $access->same_context( $origin ) || ! $this->can_duplicate( $input ) || ! current_user_can( 'edit_post', $id ) ) {
+			return new WP_Error( 'content_duplicate_outcome_unknown', __( 'A draft may have been created. Recover its existing operation before repeating.', 'wp-ai-bridge' ) );
+		}
+		$media_ok = ! $media || set_post_thumbnail( $id, $media ) || (int) get_post_thumbnail_id( $id ) === $media;
+		$post     = get_post( $id );
+		if ( ! $post || $source->post_type !== $post->post_type || ! $access->same_context( $origin ) ) {
+			return new WP_Error( 'content_duplicate_outcome_unknown', __( 'A draft may have been created. Recover its existing operation before repeating.', 'wp-ai-bridge' ) );
+		}
+		$matches = $media_ok && 'draft' === $post->post_status && (int) $post->post_author === $origin['user'] &&
+			$post->post_title === $data['post_title'] && $post->post_content === $source->post_content && $post->post_excerpt === $source->post_excerpt &&
+			(int) $post->post_parent === $parent && (int) $post->menu_order === (int) $source->menu_order &&
+			(string) get_page_template_slug( $id ) === $template && (int) get_post_thumbnail_id( $id ) === $media;
+		foreach ( $tax_input as $name => $expected ) {
+			$actual = wp_get_object_terms( $id, $name, array( 'fields' => 'ids' ) );
+			if ( is_wp_error( $actual ) ) {
+				$matches = false;
+				continue;
+			}
+			$actual = array_map( 'intval', $actual );
+			sort( $actual, SORT_NUMERIC );
+			$matches = $matches && $actual === $expected;
+		}
+		$this->log->record( 'wp-ai-bridge/content-duplicate', 'post', $id, $matches, $matches ? '' : 'content_duplicate_readback_differs' );
+		$result                   = array_merge(
+			$this->compact_post_identity( $post ),
+			array(
+				'status'                   => $post->post_status,
+				'source_id'                => (int) $source->ID,
+				'outcome'                  => $matches ? 'native_readback' : 'native_readback_differs',
+				'taxonomies_copied'        => array_keys( $tax_input ),
+				'taxonomies_omitted'       => $omitted,
+				'source_taxonomies_sha256' => hash( 'sha256', wp_json_encode( $tax_input ) ),
+				'metadata_policy'          => 'native_template_and_featured_media_only',
+				'precondition'             => 'observed_source_not_atomic_against_external_writers',
+			)
+		);
+		$result['omitted_fields'] = array_values( array_diff( $result['omitted_fields'], array( 'status' ) ) );
+		if ( ! Bounded_Payload::fits( $result ) ) {
+			unset( $result['taxonomies_copied'], $result['taxonomies_omitted'] );
+			$result['taxonomy_projection_omitted'] = true;
+		}
+		return $result;
+	}
+
+	/** @return WP_Error */
+	private function duplicate_denied() {
+		return new WP_Error( 'content_duplicate_denied', __( 'Current source-edit and draft-create authority for ordinary native authoring content is required; specialized records need their owning provider operation.', 'wp-ai-bridge' ) );
+	}
+	/** @return WP_Error */
+	private function duplicate_invalid() {
+		return new WP_Error( 'content_duplicate_invalid', __( 'The selected native taxonomy or template is unavailable for draft duplication.', 'wp-ai-bridge' ) );
 	}
 
 	/**

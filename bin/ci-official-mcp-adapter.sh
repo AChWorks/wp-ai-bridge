@@ -20,6 +20,9 @@ wpai_ci_mcp_adapter_package() {
         https://github.com/WordPress/mcp-adapter/releases/download/v0.7.1/mcp-adapter.zip)
             version=0.7.1
             digest=c8bc28f83d3c39beffa2add4f6becc0b1ae54097df433697d1dbe6520a80d769 ;;
+        https://github.com/WordPress/mcp-adapter/releases/download/v0.7.2/mcp-adapter.zip)
+            version=0.7.2
+            digest=baab734f26bd347a87947d141bb0728a8594ab7f17af03d2ae2e95e31d828b5b ;;
         *)
             echo 'ERROR: unpinned official MCP Adapter dependency requested in CI.' >&2
             return 1 ;;

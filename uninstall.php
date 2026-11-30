@@ -1,6 +1,6 @@
 <?php
 /**
- * Uninstall cleanup for WP AI Bridge-owned settings and OAuth metadata.
+ * Uninstall cleanup for WP AI Bridge-owned settings and OAuth and browser handoff metadata.
  *
  * @package WP_AI_Bridge
  */
@@ -44,8 +44,9 @@ function wp_ai_bridge_uninstall_site_options() {
 	// Assertion claims contain only a hashed JWT ID and expiry. Dynamic metadata/JWKS
 	// transients contain only public client metadata/public signing keys. Refresh-recovery
 	// transients contain only a short-lived authenticated-encryption envelope. Remove every
-	// Bridge-owned bounded prefix so uninstall leaves no disposable OAuth state behind.
+	// Bridge-owned bounded prefix so uninstall leaves no disposable OAuth or browser handoff metadata behind.
 	$prefixes = array(
+		'wpai_handoff_',
 		'wpai_oauth_assertion_',
 		'_transient_wpai_oauth_client_meta_',
 		'_transient_timeout_wpai_oauth_client_meta_',
