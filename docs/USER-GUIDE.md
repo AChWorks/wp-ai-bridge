@@ -26,7 +26,7 @@ Use the section links to move around the screen. The active section is identifie
 
 The form validates before writing and reports verified results by native settings group. Native option writes are separate operations: a later rejection cannot roll back an earlier verified write. On a validation error, correct the highlighted fields. If the screen requires review after a stale, rejected or partly confirmed save, keep the retained draft visible, use **Open saved settings** to inspect stored values in another tab, then review before choosing **Reload and discard this draft** and re-entering the remaining intended edits. The draft belongs to this page request; it is not a durable backup and reloading or leaving the screen can discard it.
 
-For the full list of access groups and risks, see the [user README](../README.md#permissions-you-control); for exact tool schemas and permissions, see the [Ability reference](./ABILITIES.md).
+For the full list of access groups and risks, see the [access-group reference](./SECURITY.md#access-groups); for exact tool schemas and permissions, see the [Ability reference](./ABILITIES.md).
 
 ## Project documents and tasks
 
@@ -75,4 +75,4 @@ Use a verified WordPress **database backup and restore process** for recovery of
 
 ## Language and display
 
-The admin interface supports the WordPress language and direction, including the bundled **Persian (`fa_IR`)** translation and RTL layout. Record IDs, keys, version/hash values and stored content remain byte-exact; changing the display language does not rename projects or translate private Workspace data.
+The admin interface supports the WordPress language and direction, including bundled **Persian (`fa_IR`)** and RTL layout. Bridge-owned AI Ability labels, descriptions and schema metadata are canonical English across locales; human messages and provider-owned data retain their own localization. Record IDs, keys, version/hash values and stored content remain byte-exact; changing the display language does not rename projects or translate private Workspace data.

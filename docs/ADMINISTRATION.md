@@ -1,6 +1,6 @@
 # Advanced administration
 
-This source package adds explicit administration contracts to the existing approved-client and native WordPress capability model. [Issue #199](https://github.com/AChWorks/wp-ai-bridge/issues/199) tracks exact validation, integration and release evidence. Installation of a published release, release authorization and live activation are separate from the source candidate. Core upgrades remain read-only detection.
+These published administration contracts extend the existing approved-client and native WordPress capability model. Choose the smallest appropriate native workflow from the guides below. Verify the installed release, current grants and provider/host prerequisites. WordPress Core update detection remains read-only.
 
 ## Configure authority
 
@@ -20,6 +20,7 @@ The native-account SQL surface additionally requires hosting policy `WP_AI_BRIDG
 | --- | --- |
 | `database-schema` | Typed DDL, observed schema preconditions, protected dependencies and one-dispatch recovery. [Database](./DATABASE-ADMINISTRATION.md) |
 | `database-native-sql` | Separate prepare/execute token, one native prepared dispatch, bounded private result stream. [Database](./DATABASE-ADMINISTRATION.md) |
+| `native-options-read`, `native-options-write` | Effective site/network settings, complete private values and one-dispatch recovery. [Reads](./NATIVE-OPTIONS.md) · [Mutations](./NATIVE-OPTION-MUTATIONS.md) |
 | `filesystem-read`, `filesystem-write`, `filesystem-transfer` | Approved roots, byte windows, verified private input/output and resumable file/directory work. [Filesystem](./FILESYSTEM-ADMINISTRATION.md) |
 | `logs-read` | Sensitive scoped byte windows and backwards tails with observed identity cursors. [Operations](./OPERATIONS-ADMINISTRATION.md) |
 | `scheduler-read`, `scheduler-manage` | Exact WP-Cron and available public Action Scheduler lifecycle. Provider outcome is distinct from business effect. [Operations](./OPERATIONS-ADMINISTRATION.md) |
