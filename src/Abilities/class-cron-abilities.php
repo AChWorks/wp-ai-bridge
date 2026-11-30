@@ -35,7 +35,7 @@ final class Cron_Abilities {
 			'wp-ai-bridge/cron-events-read',
 			array(
 				'label'               => __( 'Inspect Scheduled WordPress Events', 'wp-ai-bridge' ),
-				'description'         => __( 'Reads bounded WP-Cron event metadata with opaque identities, verified inventory pagination and no callback arguments or execution.', 'wp-ai-bridge' ),
+				'description'         => __( 'Read bounded WP-Cron metadata, opaque event IDs and verified inventory pagination; never exposes callback arguments or executes events. Pair with cron-events-manage for provider-profile operations. For administrator cancellation without a profile, use scheduler-read to obtain its own target_id and snapshot.', 'wp-ai-bridge' ),
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

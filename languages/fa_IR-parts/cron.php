@@ -5,7 +5,7 @@
  * @package WP_AI_Bridge
  */
 return array(
-	'Manage exact authorized WordPress Cron events; targeted run-now requires a separately approved installed-provider runner, durable replay fence and verified effect.' => 'مدیریت دقیق رویدادهای مجاز وردپرس؛ اجرای فوری فقط با اجراکننده تأییدشده ارائه\u200cدهنده، جلوگیری پایدار از اجرای دوباره و اثر تأییدشده مجاز است.',
+	'Manage WP-Cron using an installed-provider profile: profiles, schedule, reschedule, unschedule or approved run_now. For explicitly delegated administrator cancellation without a profile, discover the event with scheduler-read and cancel with scheduler-manage under its own grants. run_now requires the approved provider runner and verified effect.' => 'مدیریت WP-Cron با پروفایل ارائه‌دهنده نصب‌شده: profiles، schedule، reschedule، unschedule یا run_now تاییدشده. برای لغو مدیریتی بدون پروفایل و با مجوز صریح مستقل، رویداد را با scheduler-read پیدا کنید و با scheduler-manage لغو کنید. run_now نیازمند اجراکنندهٔ تاییدشده ارائه‌دهنده و اثر تاییدشده است.',
 	'Multiple targeted-run providers resolve to the same native Cron event; disable conflicting aliases before execution.' => 'چند پروفایل اجرای فوری به یک رویداد بومی Cron اشاره دارند؛ پیش از اجرا پروفایل‌های تکراری و ناسازگار را غیرفعال کنید.',
 	'This installed provider has not enabled a verified targeted Cron runner.' => 'ارائه\u200cدهنده نصب\u200cشده اجراکننده تأییدشده برای اجرای فوری این رویداد را فعال نکرده است.',
 	'Immediate Cron execution also requires Code & Extensions and the provider-specific administrator consent.' => 'اجرای فوری Cron علاوه بر مجوز افزونه\u200cها و کد، به تأیید ویژه مدیر برای این ارائه\u200cدهنده نیاز دارد.',
@@ -16,7 +16,7 @@ return array(
 	'The finite Cron execution receipt capacity is exhausted; reconcile retained run receipts before enabling more executions.' => 'ظرفیت محدود رسیدهای اجرای Cron پر شده است؛ پیش از اجرای جدید رسیدهای ذخیره\u200cشده را بررسی و تعیین\u200cتکلیف کنید.',
 	'Targeted Cron execution may already have happened. Its event is reserved; inspect the provider receipt before retrying.' => 'ممکن است اجرای فوری Cron قبلاً رخ داده باشد. این رویداد رزرو شده است؛ پیش از تلاش دوباره رسید ارائه\u200cدهنده را بررسی کنید.',
 	'Inspect Scheduled WordPress Events'               => 'بررسی رویدادهای زمان‌بندی‌شدهٔ وردپرس',
-	'Reads bounded WP-Cron event metadata with opaque identities, verified inventory pagination and no callback arguments or execution.' => 'فرادادهٔ محدود رویدادهای WP-Cron را با شناسه‌های غیرقابل‌حدس و صفحه‌بندی قابل بررسی، بدون نمایش آرگومان‌ها یا اجرای رویدادها می‌خواند.',
+	'Read bounded WP-Cron metadata, opaque event IDs and verified inventory pagination; never exposes callback arguments or executes events. Pair with cron-events-manage for provider-profile operations. For administrator cancellation without a profile, use scheduler-read to obtain its own target_id and snapshot.' => 'فرادادهٔ محدود WP-Cron، شناسه‌های رویداد و صفحه‌بندی قابل بررسی را بدون افشای آرگومان یا اجرای رویداد بخوانید. برای عملیات دارای پروفایل با cron-events-manage استفاده کنید. برای لغو مدیریتی بدون پروفایل، target_id و snapshot مخصوص scheduler-read را دریافت کنید.',
 	'Site Configuration and WordPress administrator permissions are required.' => 'گروه دسترسی پیکربندی سایت و مجوز مدیریت وردپرس لازم است.',
 	'Invalid Cron inventory selector.'                 => 'انتخاب‌گر فهرست Cron نامعتبر است.',
 	'Invalid Cron event identity.'                     => 'شناسهٔ رویداد Cron نامعتبر است.',

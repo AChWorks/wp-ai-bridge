@@ -44,8 +44,8 @@ final class Scheduler_Abilities {
 				array(
 					'label'               => 'read' === $mode ? __( 'Inspect Native Schedulers', 'wp-ai-bridge' ) : __( 'Manage Native Schedulers', 'wp-ai-bridge' ),
 					'description'         => 'read' === $mode
-						? __( 'Discovers active native Core and Action Scheduler contracts and bounded live event metadata without callback arguments.', 'wp-ai-bridge' )
-						: __( 'Schedules or cancels through public native APIs, or processes one Action Scheduler action. Mandatory operation IDs fence Bridge replay; native callbacks are not transactional or exactly once.', 'wp-ai-bridge' ),
+						? __( 'Discover WP-Cron and Action Scheduler providers and live event metadata without callback arguments. For exact administrator cancellation, retain target_id and snapshot for scheduler-manage. callback_registered=false describes this request, not proof that an event is obsolete.', 'wp-ai-bridge' )
+						: __( 'Native administrator scheduling and exact cancellation, including WP-Cron events without a provider profile; run is Action Scheduler only. For cancel, use scheduler-read target_id and snapshot as expected_snapshot, with confirm=true and current destructive authority. For obsolete-event cleanup, verify obsolescence independently. Use the same operation_id with status after uncertainty. Native effects are not transactional or exactly once.', 'wp-ai-bridge' ),
 					'category'            => Registrar::CATEGORY,
 					'input_schema'        => $this->schema( $mode ),
 					'output_schema'       => $this->output_schema( $mode ),
