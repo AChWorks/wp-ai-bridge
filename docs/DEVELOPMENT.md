@@ -211,7 +211,7 @@ docs/           architecture, security, operation contracts and developer guides
 
 ### Pinned published-predecessor ZIP upgrade regression
 
-For the **v0.7.2 candidate**, validate the real **published v0.7.1 → v0.7.2** replacement path. The predecessor is the official **v0.7.1 `wp-ai-bridge.zip`**, 763378 bytes, pinned by SHA-256 `86283cfaffbd3b0ed61675db02a9c1c0033dc72d0e59a0670c362ab0d6a99c39` (the runner checks byte identity; GitHub does not enforce asset immutability). Install the candidate using WordPress Core's normal replacement operation:
+For the **v0.8.0 candidate**, validate the real **published v0.7.4 → v0.8.0** replacement path. The predecessor is the official **v0.7.4 `wp-ai-bridge.zip`**, 785242 bytes, pinned by SHA-256 `f83cbf3d3f45f334db10eb39cebed9351d748e04ebd161d46f9f6f5d91377f2c` (the runner checks byte identity; GitHub does not enforce asset immutability). Install the candidate using WordPress Core's normal replacement operation:
 
 ```bash
 bash bin/run-published-upgrade.sh 6.9-php8.4-apache

@@ -2,7 +2,7 @@
 Tags: ai, mcp, abilities, oauth, administration
 Requires at least: 6.9
 Tested up to: 7.1
-Stable tag: 0.7.4
+Stable tag: 0.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,12 @@ WordPress.org may be contacted by WordPress Core for its own routine plugin/them
 WP AI Bridge retains private Workspace data and bounded activity metadata on the WordPress installation. OAuth tokens, connection approvals and revocation remain WordPress-controlled. See the project's Security and OAuth documentation for retention, revocation and advanced permissions.
 
 == Changelog ==
+
+= 0.8.0 =
+* Add native Additional CSS, Site Editor templates/parts and Global Styles, registered/managed patterns, scoped object-cache operations and independent native draft duplication.
+* Add user-confirmed one-use browser file handoff through private transfers, with expiry, revocation and durable receipt recovery.
+* Clarify AI-facing Ability contracts and native CSS mismatch diagnostics. Preserve existing permissions and provider-owned cache/metadata behavior.
+* Extend official MCP Adapter compatibility testing to 0.7.2 and validate upgrade continuity from published 0.7.4.
 
 = 0.7.4 =
 * When a canonical Bridge update's GitHub ZIP download fails, retry the exact official stable asset through GitHub REST only after verifying its identity, size and SHA-256. Keep WordPress Core's installer, permissions, errors and other plugins unchanged (#186).

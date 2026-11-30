@@ -14,7 +14,7 @@ The plugin is free and self-hosted. A direct **ChatGPT** connection is tested; a
 ## Requirements
 
 - **WordPress 6.9 or newer**.
-- The separate official [WordPress MCP Adapter](https://wordpress.org/plugins/mcp-adapter/) plugin, installed and active before activating WP AI Bridge. Integration tests cover Adapter 0.6.1, 0.7.0 and 0.7.1.
+- The separate official [WordPress MCP Adapter](https://wordpress.org/plugins/mcp-adapter/) plugin, installed and active before activating WP AI Bridge. Integration tests cover Adapter 0.6.1, 0.7.0, 0.7.1 and 0.7.2.
 - HTTPS and a publicly reachable WordPress REST API for direct ChatGPT access.
 - A WordPress account with the capabilities needed for the operations you authorize.
 
@@ -50,7 +50,8 @@ OAuth consent does **not** automatically enable Bridge write privileges or grant
 
 The actual operations available depend on your site's WordPress/plugins/themes, the connected user's WordPress authority and the Bridge access groups you enable.
 
-- **Content:** read and manage supported posts, pages, custom post types, revisions, Gutenberg blocks, taxonomies and navigation.
+- **Content:** read and manage supported posts, pages, custom post types, revisions, Gutenberg blocks, taxonomies and navigation; duplicate ordinary native content as an independent draft.
+- **Native design:** manage Additional CSS, Site Editor templates and parts, Global Styles, registered patterns and managed pattern sync state through WordPress-native contracts. Discover and invalidate supported object-cache scopes; page, asset, host and CDN cache operations remain provider-specific.
 - **Media:** inspect and manage the Media Library; upload files and import media from approved public HTTP(S) URLs.
 - **Site administration:** manage supported settings, comments, user operations, registered Core/provider Abilities, and eligible registered REST operations under the applicable extra permissions.
 - **Database and configuration:** inspect installation/plugin tables, read exact values, execute typed row/schema changes, and use separately enabled native-account SQL. Native options, current-theme modifications, transients and compatible registered Customizer settings retain their own WordPress/provider lifecycle.
@@ -58,7 +59,7 @@ The actual operations available depend on your site's WordPress/plugins/themes, 
 - **Backup and recovery:** capture approved database objects and installation files under declared quiescence, then verify an isolated restore into an approved empty schema and nonserved directory. Live activation is separate.
 - **Extensions:** manage supported plugins, themes and managed snippets. Explicit additional grants enable approved external package installation or installed plugin/theme source read/edit/recovery.
 - **Project continuity:** keep private Workspace documents and tasks inside WordPress, with project references, compact resume, guarded editing and archival.
-- **Supported data transfer:** exchange bounded text and file content through authenticated private-transfer workflows and native Media/WXR operations, where the client/hosting transport supports them.
+- **Supported data transfer:** exchange bounded text and file content through authenticated private-transfer workflows, user-confirmed one-use browser links and native Media/WXR operations, where the client/hosting transport supports them.
 - **Optional providers:** reuse applicable Abilities/APIs from installed integrations such as Astra, Code Snippets and Gravity Forms.
 
 The Bridge's WordPress-side file-transfer capabilities do **not** prove that every AI client or optional Gateway can send or receive native attachments. Check the specific client/transport before relying on a file workflow. Native ChatGPT `fileParams` attachment ingress via the optional Gateway is **PARKED / currently unsupported** as of Gateway v2.3.6; its host-to-MCP handoff has not been reliably verified. This does not disable existing authenticated private-transfer, Media or WXR operations or other supported file-transfer routes, nor mean native file delivery is universally impossible. See the [Ability reference](./docs/ABILITIES.md), [data exchange guide](./docs/LARGE-PAYLOADS.md) and [integrations](./docs/INTEGRATIONS.md).

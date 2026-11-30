@@ -127,6 +127,25 @@ try {
 	wpai134_review_require( ! is_wp_error( $reset ) && $reset['post_id'] === $child_result['post_id'] && '' === wp_get_custom_css( $child ) && $css === wp_get_custom_css( $theme ), 'Reset did not preserve native identity or affected parent CSS.' );
 	wpai134_review_require( count( wp_get_post_revisions( $child_result['post_id'] ) ) > 0, 'Native CSS revision hooks did not retain a revision.' );
 
+	// A legitimate native preprocessing filter can change the stored effect.
+	// Return its exact readback, but do not record an exact match as successful.
+	$filter = static function ( $data ) {
+		$data['css'] .= ' /* native filter */';
+		$data['preprocessed'] = 'native preprocessed source';
+		return $data;
+	};
+	add_filter( 'update_custom_css_data', $filter );
+	try {
+		$filtered = $update->execute( array( 'stylesheet' => $child, 'action' => 'replace', 'css' => $css, 'expected_state_hash' => $reset['state_hash'] ) );
+		wpai134_review_require( ! is_wp_error( $filtered ) && 'native_readback_differs' === $filtered['outcome'] && false === $filtered['stored_matches_requested'] && false === $filtered['preprocessed_matches_requested'], 'Native CSS filter effect was falsely confirmed.' );
+		$actual = $read->execute( array( 'stylesheet' => $child ) );
+		wpai134_review_require( ! is_wp_error( $actual ) && $filtered['state_hash'] === $actual['state_hash'] && $css . ' /* native filter */' === $actual['content'], 'Native filtered CSS readback was lost.' );
+		$log = ( new \WP_AI_Bridge\Support\Mutation_Log() )->recent( 1 )[0];
+		wpai134_review_require( 'wp-ai-bridge/additional-css-update' === $log['ability'] && false === $log['success'] && 'site_design_readback_differs' === $log['error_code'], 'Native CSS filter mismatch was logged as success.' );
+	} finally {
+		remove_filter( 'update_custom_css_data', $filter );
+	}
+
 	// Switch the active parent only in this disposable fixture. Delete its
 	// fixture record first to exercise Core's cached absent-record sentinel,
 	// then race a second pair of writers on the resulting existing record.
@@ -145,7 +164,7 @@ try {
 	$grants[ Settings::GROUP_SITE_CONFIG ] = 0;
 	update_option( Settings::OPTION_NAME, $grants, false );
 	wpai134_review_require( is_wp_error( $update->execute( array( 'stylesheet' => $theme, 'action' => 'reset', 'expected_state_hash' => $latest['state_hash'] ) ) ) && $unchanged === wp_get_custom_css( $theme ), 'Revoked CSS write grant was ignored.' );
-	echo "PASS: active theme detection, classic/child exact native CSS, preprocessed source, markup validation, stale state, revisions, reset isolation, real concurrent initial/existing CSS writes, current permission.\n";
+	echo "PASS: active theme detection, classic/child exact native CSS, preprocessed source, markup validation, stale state, revisions, reset isolation, truthful native filter readback and activity, real concurrent initial/existing CSS writes, current permission.\n";
 } finally {
 	if ( get_stylesheet() === $theme ) { switch_theme( $original_theme ); }
 	foreach ( $ids as $id ) { wp_delete_post( $id, true ); }

@@ -81,7 +81,7 @@ final class Content_Abilities {
 			'wp-ai-bridge/content-duplicate',
 			array(
 				'label'               => __( 'Duplicate Content as Independent Draft', 'wp-ai-bridge' ),
-				'description'         => __( 'Copies ordinary native authoring content into an independent draft with selected taxonomy and media references. Does not clone provider metadata, credentials, identities, publication state or revisions. Use an owning provider operation for specialized records.', 'wp-ai-bridge' ),
+				'description'         => __( 'Copy ordinary native content to an independent draft with selected taxonomy and media references. Read source with content-read; pass modified_gmt and state_hash as expected_modified_gmt and expected_state_hash. Reuse operation_id on retry. No provider metadata, credentials, identity, publication state or revisions copied; use owning provider for specialized records.', 'wp-ai-bridge' ),
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
