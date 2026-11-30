@@ -45,8 +45,8 @@ final class Workspace_Delete_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/workspace-delete',
 			array(
-				'label'               => __( 'Permanently Delete Exact Workspace Record', 'wp-ai-bridge' ),
-				'description'         => __( 'Permanently deletes one explicitly confirmed, project-bound private Workspace record with exact blog, record, and version/hash checks. Never clears all Workspace.', 'wp-ai-bridge' ),
+				'label'               => 'Permanently Delete Exact Workspace Record',
+				'description'         => 'Permanently deletes one explicitly confirmed, project-bound private Workspace record with exact blog, record, and version/hash checks. Never clears all Workspace.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

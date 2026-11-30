@@ -35,8 +35,8 @@ final class Site_Health_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/site-health',
 			array(
-				'label'               => __( 'Inspect WordPress Site Health', 'wp-ai-bridge' ),
-				'description'         => __( 'Discovers and explicitly runs one supported native Site Health test using its WordPress permissions; unavailable provider tests are not fabricated.', 'wp-ai-bridge' ),
+				'label'               => 'Inspect WordPress Site Health',
+				'description'         => 'Discovers and explicitly runs one supported native Site Health test using its WordPress permissions; unavailable provider tests are not fabricated.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

@@ -45,8 +45,8 @@ final class Native_Option_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/native-options-read',
 			array(
-				'label'               => __( 'Read Native Settings', 'wp-ai-bridge' ),
-				'description'         => __( 'Reads explicitly delegated sensitive native site or network settings and creates complete private value snapshots. Native filters and defaults apply; no settings are changed.', 'wp-ai-bridge' ),
+				'label'               => 'Read Native Settings',
+				'description'         => 'Reads explicitly delegated sensitive native site or network settings and creates complete private value snapshots. Native filters and defaults apply; no settings are changed.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->input_schema(),
 				'output_schema'       => $this->output_schema(),

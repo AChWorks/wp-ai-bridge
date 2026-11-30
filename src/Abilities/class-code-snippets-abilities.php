@@ -40,8 +40,8 @@ final class Code_Snippets_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/snippets-read',
 			array(
-				'label'               => __( 'Read Managed Snippets', 'wp-ai-bridge' ),
-				'description'         => __( 'Lists or retrieves site-local managed Code Snippets through the plugin public lifecycle API.', 'wp-ai-bridge' ),
+				'label'               => 'Read Managed Snippets',
+				'description'         => 'Lists or retrieves site-local managed Code Snippets through the plugin public lifecycle API.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->read_schema(),
 				'output_schema'       => $this->list_schema(),
@@ -54,8 +54,8 @@ final class Code_Snippets_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/snippet-upsert',
 			array(
-				'label'               => __( 'Create or Update Managed Snippet', 'wp-ai-bridge' ),
-				'description'         => __( 'Creates or updates a managed snippet using an installed Code Snippets scope; type is derived by the provider and supplied code is never directly evaluated by the Bridge.', 'wp-ai-bridge' ),
+				'label'               => 'Create or Update Managed Snippet',
+				'description'         => 'Creates or updates a managed snippet using an installed Code Snippets scope; type is derived by the provider and supplied code is never directly evaluated by the Bridge.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->upsert_schema(),
 				'output_schema'       => $this->result_schema(),
@@ -68,8 +68,8 @@ final class Code_Snippets_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/snippet-lifecycle',
 			array(
-				'label'               => __( 'Change Managed Snippet Lifecycle', 'wp-ai-bridge' ),
-				'description'         => __( 'Activates, deactivates, trashes, or restores a managed Code Snippet through its supported lifecycle.', 'wp-ai-bridge' ),
+				'label'               => 'Change Managed Snippet Lifecycle',
+				'description'         => 'Activates, deactivates, trashes, or restores a managed Code Snippet through its supported lifecycle.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -96,8 +96,8 @@ final class Code_Snippets_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/snippet-delete',
 			array(
-				'label'               => __( 'Permanently Delete Managed Snippet', 'wp-ai-bridge' ),
-				'description'         => __( 'Permanently deletes an already-trashed site-local Code Snippet under destructive access.', 'wp-ai-bridge' ),
+				'label'               => 'Permanently Delete Managed Snippet',
+				'description'         => 'Permanently deletes an already-trashed site-local Code Snippet under destructive access.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

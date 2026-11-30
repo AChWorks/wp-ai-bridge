@@ -1,11 +1,5 @@
 <?php
 return array(
-	'List Registered Settings' => 'فهرست تنظیمات ثبت‌شده',
-	'Discovers non-sensitive WordPress settings currently registered for the REST API without returning their values.' => 'تنظیمات غیرحساس وردپرس را که در حال حاضر برای REST API ثبت شده‌اند بدون بازگرداندن مقدار آن‌ها شناسایی می‌کند.',
-	'Read Registered Setting' => 'خواندن تنظیم ثبت‌شده',
-	'Reads one exact non-sensitive REST-registered WordPress setting under Site Configuration authority.' => 'یک تنظیم دقیق و غیرحساس وردپرس را که برای REST ثبت شده است تحت اختیار پیکربندی سایت می‌خواند.',
-	'Update Registered Setting' => 'به‌روزرسانی تنظیم ثبت‌شده',
-	'Updates one exact non-sensitive REST-registered WordPress setting through the fixed Core settings route.' => 'یک تنظیم دقیق و غیرحساس وردپرس را که برای REST ثبت شده است از مسیر ثابت تنظیمات هسته به‌روزرسانی می‌کند.',
 	'Site Read access and WordPress settings permission are required to discover registered settings.' => 'برای شناسایی تنظیمات ثبت‌شده، دسترسی خواندن سایت و مجوز تنظیمات وردپرس لازم است.',
 	'Registered settings pagination is invalid.' => 'صفحه‌بندی تنظیمات ثبت‌شده نامعتبر است.',
 	'Site Configuration access and WordPress settings permission are required to read a registered setting value.' => 'برای خواندن مقدار یک تنظیم ثبت‌شده، دسترسی پیکربندی سایت و مجوز تنظیمات وردپرس لازم است.',

@@ -39,7 +39,7 @@ $required = array(
 	'Access groups'      => 'گروه‌های دسترسی',
 	'Live Content'       => 'محتوای زنده',
 	'Source Editing'      => 'ویرایش کد منبع',
-	'Read Content'       => 'خواندن محتوا',
+	'Dashboard'          => 'پیشخوان',
 );
 foreach ( $required as $source => $translation ) {
 	if ( $translation !== ( $messages[ $source ] ?? null ) ) {

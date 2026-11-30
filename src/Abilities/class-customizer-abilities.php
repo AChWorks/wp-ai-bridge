@@ -32,8 +32,8 @@ final class Customizer_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/customizer-settings',
 			array(
-				'label'               => __( 'Registered Customizer Settings', 'wp-ai-bridge' ),
-				'description'         => __( 'Discovers registered current-theme Customizer settings or updates them with native validation/publication. If registration fails, authorized list requests may return labeled stored-only theme-mod keys; named reads and writes never fall back. Provider initialization requires explicit conservative lifecycle consent.', 'wp-ai-bridge' ),
+				'label'               => 'Registered Customizer Settings',
+				'description'         => 'Discovers registered current-theme Customizer settings or updates them with native validation/publication. If registration fails, authorized list requests may return labeled stored-only theme-mod keys; named reads and writes never fall back. Provider initialization requires explicit conservative lifecycle consent.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => Native_Configuration_Abilities::schema( true ),
 				'output_schema'       => Native_Configuration_Abilities::output_schema(),

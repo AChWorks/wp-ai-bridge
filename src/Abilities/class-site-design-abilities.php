@@ -56,8 +56,8 @@ final class Site_Design_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/design-templates-read',
 			array(
-				'label'               => __( 'Read Site Editor Templates', 'wp-ai-bridge' ),
-				'description'         => __( 'List Site Editor block templates or template parts (such as shared headers/footers), or get exact markup by theme//slug ID. Select native, stored or fallback; retain state_hash for changes. Continue lists with next_after as after_id, byte windows with offset=next_offset and expected_sha256=content_sha256.', 'wp-ai-bridge' ),
+				'label'               => 'Read Site Editor Templates',
+				'description'         => 'List Site Editor block templates or template parts (such as shared headers/footers), or get exact markup by theme//slug ID. Select native, stored or fallback; retain state_hash for changes. Continue lists with next_after as after_id, byte windows with offset=next_offset and expected_sha256=content_sha256.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -93,8 +93,8 @@ final class Site_Design_Abilities {
 		$registered[]      = wp_register_ability(
 			'wp-ai-bridge/global-styles-read',
 			array(
-				'label'               => __( 'Read Native Global Styles', 'wp-ai-bridge' ),
-				'description'         => __( 'Read active-theme Global Styles: theme defaults, effective merged styles, stored user overrides or variations. Use view=stored for state_hash and complete JSON before edits; no user record is created. List variations before reading variation_id. Continue byte windows with offset=next_offset and expected_sha256=content_sha256.', 'wp-ai-bridge' ),
+				'label'               => 'Read Native Global Styles',
+				'description'         => 'Read active-theme Global Styles: theme defaults, effective merged styles, stored user overrides or variations. Use view=stored for state_hash and complete JSON before edits; no user record is created. List variations before reading variation_id. Continue byte windows with offset=next_offset and expected_sha256=content_sha256.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -137,8 +137,8 @@ final class Site_Design_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/design-templates-upsert',
 			array(
-				'label'               => __( 'Create or Update Native Templates', 'wp-ai-bridge' ),
-				'description'         => __( 'Create or customize a Site Editor template or template part; shared changes affect all pages using it. Create uses a new active-theme theme//slug ID and content, without expected_state_hash. Update uses an exact ID and state_hash from design-templates-read as expected_state_hash; supply changed fields only. area is for template parts.', 'wp-ai-bridge' ),
+				'label'               => 'Create or Update Native Templates',
+				'description'         => 'Create or customize a Site Editor template or template part; shared changes affect all pages using it. Create uses a new active-theme theme//slug ID and content, without expected_state_hash. Update uses an exact ID and state_hash from design-templates-read as expected_state_hash; supply changed fields only. area is for template parts.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -168,8 +168,8 @@ final class Site_Design_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/design-templates-delete',
 			array(
-				'label'               => __( 'Reset or Remove Native Templates', 'wp-ai-bridge' ),
-				'description'         => __( 'Reset a customized template/part to its native fallback, or trash/delete a custom-only record; never deletes theme files. Get exact ID and current state_hash from design-templates-read, pass it as expected_state_hash. Shared template changes can affect many pages.', 'wp-ai-bridge' ),
+				'label'               => 'Reset or Remove Native Templates',
+				'description'         => 'Reset a customized template/part to its native fallback, or trash/delete a custom-only record; never deletes theme files. Get exact ID and current state_hash from design-templates-read, pass it as expected_state_hash. Shared template changes can affect many pages.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -195,8 +195,8 @@ final class Site_Design_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/global-styles-update',
 			array(
-				'label'               => __( 'Update Native Global Styles', 'wp-ai-bridge' ),
-				'description'         => __( 'Update active-theme user Global Styles, not Additional CSS. Read all stored JSON via global-styles-read (view=stored); pass stylesheet and state_hash as expected_state_hash. Each supplied styles/settings section is replaced in full, not deep-merged; omitted sections stay unchanged. Reset both by omitting sections.', 'wp-ai-bridge' ),
+				'label'               => 'Update Native Global Styles',
+				'description'         => 'Update active-theme user Global Styles, not Additional CSS. Read all stored JSON via global-styles-read (view=stored); pass stylesheet and state_hash as expected_state_hash. Each supplied styles/settings section is replaced in full, not deep-merged; omitted sections stay unchanged. Reset both by omitting sections.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

@@ -33,8 +33,8 @@ final class Gravity_Forms_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/gravity-forms-read',
 			array(
-				'label'               => __( 'Read Gravity Forms', 'wp-ai-bridge' ),
-				'description'         => __( 'Lists or retrieves Gravity Forms through the documented GFAPI fallback when no native Gravity Forms Ability surface is available.', 'wp-ai-bridge' ),
+				'label'               => 'Read Gravity Forms',
+				'description'         => 'Lists or retrieves Gravity Forms through the documented GFAPI fallback when no native Gravity Forms Ability surface is available.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->read_schema(),
 				'output_schema'       => $this->forms_schema(),
@@ -46,8 +46,8 @@ final class Gravity_Forms_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/gravity-form-upsert',
 			array(
-				'label'               => __( 'Create or Update Gravity Form', 'wp-ai-bridge' ),
-				'description'         => __( 'Creates or updates a complete Gravity Forms form object through GFAPI, including fields and supported form metadata.', 'wp-ai-bridge' ),
+				'label'               => 'Create or Update Gravity Form',
+				'description'         => 'Creates or updates a complete Gravity Forms form object through GFAPI, including fields and supported form metadata.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->upsert_schema(),
 				'output_schema'       => $this->form_result_schema(),
@@ -59,8 +59,8 @@ final class Gravity_Forms_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/gravity-form-status',
 			array(
-				'label'               => __( 'Set Gravity Form Status', 'wp-ai-bridge' ),
-				'description'         => __( 'Activates or deactivates one Gravity Form through GFAPI.', 'wp-ai-bridge' ),
+				'label'               => 'Set Gravity Form Status',
+				'description'         => 'Activates or deactivates one Gravity Form through GFAPI.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -83,8 +83,8 @@ final class Gravity_Forms_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/gravity-form-delete',
 			array(
-				'label'               => __( 'Delete Gravity Form', 'wp-ai-bridge' ),
-				'description'         => __( 'Permanently deletes one Gravity Form through GFAPI under destructive access.', 'wp-ai-bridge' ),
+				'label'               => 'Delete Gravity Form',
+				'description'         => 'Permanently deletes one Gravity Form through GFAPI under destructive access.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

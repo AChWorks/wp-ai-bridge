@@ -38,8 +38,8 @@ final class Additional_CSS_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/additional-css-read',
 			array(
-				'label'               => __( 'Read Native Additional CSS', 'wp-ai-bridge' ),
-				'description'         => __( 'Read native Additional CSS for an installed theme (active stylesheet by default), not Site Editor Global Styles CSS. Use stored, effective or preprocessed. Continue byte windows with offset=next_offset and expected_sha256=content_sha256; retain state_hash for updates.', 'wp-ai-bridge' ),
+				'label'               => 'Read Native Additional CSS',
+				'description'         => 'Read native Additional CSS for an installed theme (active stylesheet by default), not Site Editor Global Styles CSS. Use stored, effective or preprocessed. Continue byte windows with offset=next_offset and expected_sha256=content_sha256; retain state_hash for updates.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -69,8 +69,8 @@ final class Additional_CSS_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/additional-css-update',
 			array(
-				'label'               => __( 'Update Native Additional CSS', 'wp-ai-bridge' ),
-				'description'         => __( 'Replace the complete native Additional CSS or reset it; does not change Global Styles. Read additional-css-read first for stylesheet and state_hash as expected_state_hash. Replace requires css and existing preprocessed source explicitly; reset omits both. Check the returned match flags.', 'wp-ai-bridge' ),
+				'label'               => 'Update Native Additional CSS',
+				'description'         => 'Replace the complete native Additional CSS or reset it; does not change Global Styles. Read additional-css-read first for stylesheet and state_hash as expected_state_hash. Replace requires css and existing preprocessed source explicitly; reset omits both. Check the returned match flags.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

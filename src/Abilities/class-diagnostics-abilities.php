@@ -36,8 +36,8 @@ final class Diagnostics_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/diagnostics-read',
 			array(
-				'label'               => __( 'Read Bridge Diagnostics', 'wp-ai-bridge' ),
-				'description'         => __( 'Administrator-only WordPress diagnostics: site-wide fixed transfer/Media metadata; detailed messages/data scoped to the same WordPress user and OAuth client. Gateway-only errors are not visible.', 'wp-ai-bridge' ),
+				'label'               => 'Read Bridge Diagnostics',
+				'description'         => 'Administrator-only WordPress diagnostics: site-wide fixed transfer/Media metadata; detailed messages/data scoped to the same WordPress user and OAuth client. Gateway-only errors are not visible.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

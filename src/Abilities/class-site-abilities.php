@@ -56,8 +56,8 @@ final class Site_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/site-context',
 			array(
-				'label'               => __( 'Site Context', 'wp-ai-bridge' ),
-				'description'         => __( 'Returns site-building context not covered by the standard WordPress Core information abilities, plus reusable Ability discovery hints.', 'wp-ai-bridge' ),
+				'label'               => 'Site Context',
+				'description'         => 'Returns site-building context not covered by the standard WordPress Core information abilities, plus reusable Ability discovery hints.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

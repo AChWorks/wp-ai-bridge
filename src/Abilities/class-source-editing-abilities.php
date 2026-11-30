@@ -68,8 +68,8 @@ final class Source_Editing_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/source-files-read',
 			array(
-				'label'               => __( 'Read Installed Extension Source', 'wp-ai-bridge' ),
-				'description'         => __( 'Lists or reads editable installed plugin/theme source files behind the explicit Source Editing trust boundary.', 'wp-ai-bridge' ),
+				'label'               => 'Read Installed Extension Source',
+				'description'         => 'Lists or reads editable installed plugin/theme source files behind the explicit Source Editing trust boundary.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->read_input_schema(),
 				'output_schema'       => $this->read_output_schema(),
@@ -82,8 +82,8 @@ final class Source_Editing_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/source-file-preview',
 			array(
-				'label'               => __( 'Preview Installed Extension Source Edit', 'wp-ai-bridge' ),
-				'description'         => __( 'Validates an exact source candidate and binds it to the current installed-file preimage without writing the file.', 'wp-ai-bridge' ),
+				'label'               => 'Preview Installed Extension Source Edit',
+				'description'         => 'Validates an exact source candidate and binds it to the current installed-file preimage without writing the file.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->candidate_input_schema( false ),
 				'output_schema'       => $this->preview_output_schema(),
@@ -96,8 +96,8 @@ final class Source_Editing_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/source-file-apply',
 			array(
-				'label'               => __( 'Apply Installed Extension Source Edit', 'wp-ai-bridge' ),
-				'description'         => __( 'Applies one exact preview-bound installed plugin/theme source candidate with verified persistence and bounded recovery.', 'wp-ai-bridge' ),
+				'label'               => 'Apply Installed Extension Source Edit',
+				'description'         => 'Applies one exact preview-bound installed plugin/theme source candidate with verified persistence and bounded recovery.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->candidate_input_schema( true ),
 				'output_schema'       => $this->apply_output_schema(),
@@ -110,8 +110,8 @@ final class Source_Editing_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/source-file-snapshot',
 			array(
-				'label'               => __( 'Snapshot Installed Source to Private Transfer', 'wp-ai-bridge' ),
-				'description'         => __( 'Freeze one authorized source file for digest-checked private byte windows.', 'wp-ai-bridge' ),
+				'label'               => 'Snapshot Installed Source to Private Transfer',
+				'description'         => 'Freeze one authorized source file for digest-checked private byte windows.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->source_transfer_input_schema( false ),
 				'output_schema'       => $this->source_snapshot_output_schema(),
@@ -123,8 +123,8 @@ final class Source_Editing_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/source-file-preview-transfer',
 			array(
-				'label'               => __( 'Preview Verified Private Source Candidate', 'wp-ai-bridge' ),
-				'description'         => __( 'Validate a verified private source lease against one installed target without editing.', 'wp-ai-bridge' ),
+				'label'               => 'Preview Verified Private Source Candidate',
+				'description'         => 'Validate a verified private source lease against one installed target without editing.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->source_transfer_input_schema( true ),
 				'output_schema'       => $this->preview_output_schema(),
@@ -136,8 +136,8 @@ final class Source_Editing_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/source-file-apply-transfer',
 			array(
-				'label'               => __( 'Apply Verified Private Source Candidate', 'wp-ai-bridge' ),
-				'description'         => __( 'Apply a preview-bound source lease with existing atomic CAS and recovery.', 'wp-ai-bridge' ),
+				'label'               => 'Apply Verified Private Source Candidate',
+				'description'         => 'Apply a preview-bound source lease with existing atomic CAS and recovery.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->source_transfer_apply_schema(),
 				'output_schema'       => $this->apply_output_schema(),
@@ -150,8 +150,8 @@ final class Source_Editing_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/source-file-recover',
 			array(
-				'label'               => __( 'Recover Installed Extension Source Edit', 'wp-ai-bridge' ),
-				'description'         => __( 'Recovers the single pending Bridge-owned source preimage only when the current file still has the exact candidate identity.', 'wp-ai-bridge' ),
+				'label'               => 'Recover Installed Extension Source Edit',
+				'description'         => 'Recovers the single pending Bridge-owned source preimage only when the current file still has the exact candidate identity.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->recover_input_schema(),
 				'output_schema'       => $this->recover_output_schema(),

@@ -29,8 +29,8 @@ final class Pattern_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/registered-patterns-read',
 			array(
-				'label'               => __( 'Read Registered Block Patterns', 'wp-ai-bridge' ),
-				'description'         => __( 'List/search registered WordPress block patterns or categories, then get exact insertion markup by name. Not site-owned wp_block records or remote catalogs. Continue lists with next_after as after_name; continue byte windows with offset=next_offset and expected_sha256=content_sha256.', 'wp-ai-bridge' ),
+				'label'               => 'Read Registered Block Patterns',
+				'description'         => 'List/search registered WordPress block patterns or categories, then get exact insertion markup by name. Not site-owned wp_block records or remote catalogs. Continue lists with next_after as after_name; continue byte windows with offset=next_offset and expected_sha256=content_sha256.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -84,8 +84,8 @@ final class Pattern_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/managed-pattern-sync-read',
 			array(
-				'label'               => __( 'Read Managed Pattern Sync State', 'wp-ai-bridge' ),
-				'description'         => __( 'Read sync state and state_hash of a site-owned wp_block by post ID, not a registered pattern name. Unsynced patterns are normally inserted as copies; changing sync state does not rewrite existing references.', 'wp-ai-bridge' ),
+				'label'               => 'Read Managed Pattern Sync State',
+				'description'         => 'Read sync state and state_hash of a site-owned wp_block by post ID, not a registered pattern name. Unsynced patterns are normally inserted as copies; changing sync state does not rewrite existing references.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -112,8 +112,8 @@ final class Pattern_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/managed-pattern-sync-write',
 			array(
-				'label'               => __( 'Change Managed Pattern Sync State', 'wp-ai-bridge' ),
-				'description'         => __( 'Change native sync state of a site-owned wp_block. Read managed-pattern-sync-read first; use its state_hash as expected_state_hash. Existing references stay unchanged; use block operations for insertion or detachment.', 'wp-ai-bridge' ),
+				'label'               => 'Change Managed Pattern Sync State',
+				'description'         => 'Change native sync state of a site-owned wp_block. Read managed-pattern-sync-read first; use its state_hash as expected_state_hash. Existing references stay unchanged; use block operations for insertion or detachment.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

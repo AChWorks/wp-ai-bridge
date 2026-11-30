@@ -31,8 +31,8 @@ final class Log_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/logs-read',
 			array(
-				'label'               => __( 'Read Authorized Logs', 'wp-ai-bridge' ),
-				'description'         => __( 'Reads exact bounded bytes or a backwards tail from an approved sensitive-log root. Continuations verify observed file and boundary identity; they are not immutable snapshots.', 'wp-ai-bridge' ),
+				'label'               => 'Read Authorized Logs',
+				'description'         => 'Reads exact bounded bytes or a backwards tail from an approved sensitive-log root. Continuations verify observed file and boundary identity; they are not immutable snapshots.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

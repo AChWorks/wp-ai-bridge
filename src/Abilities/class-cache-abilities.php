@@ -33,8 +33,8 @@ final class Cache_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/cache-read',
 			array(
-				'label'               => __( 'Discover Cache Capabilities', 'wp-ai-bridge' ),
-				'description'         => __( 'Discover the active WordPress object-cache backend and supported key, group, runtime and full invalidation. Page, generated assets, host and CDN caches require their own provider operations; discover those with abilities-read. Transients use native-configuration.', 'wp-ai-bridge' ),
+				'label'               => 'Discover Cache Capabilities',
+				'description'         => 'Discover the active WordPress object-cache backend and supported key, group, runtime and full invalidation. Page, generated assets, host and CDN caches require their own provider operations; discover those with abilities-read. Transients use native-configuration.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -50,8 +50,8 @@ final class Cache_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/cache-invalidate',
 			array(
-				'label'               => __( 'Invalidate Scoped Object Cache', 'wp-ai-bridge' ),
-				'description'         => __( 'Invalidate only the requested object-cache scope; discover support with cache-read first. key needs key and optionally group; group needs group only; runtime clears the current request cache only, with neither field. Never falls back to a full purge.', 'wp-ai-bridge' ),
+				'label'               => 'Invalidate Scoped Object Cache',
+				'description'         => 'Invalidate only the requested object-cache scope; discover support with cache-read first. key needs key and optionally group; group needs group only; runtime clears the current request cache only, with neither field. Never falls back to a full purge.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -78,8 +78,8 @@ final class Cache_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/cache-flush-all',
 			array(
-				'label'               => __( 'Flush Entire Object Cache', 'wp-ai-bridge' ),
-				'description'         => __( 'Flush the entire native object-cache backend only with explicit confirm_full_scope=true. Persistent backends may share scope across sites. Not page, host or CDN cache; prefer cache-invalidate for a known smaller scope.', 'wp-ai-bridge' ),
+				'label'               => 'Flush Entire Object Cache',
+				'description'         => 'Flush the entire native object-cache backend only with explicit confirm_full_scope=true. Persistent backends may share scope across sites. Not page, host or CDN cache; prefer cache-invalidate for a known smaller scope.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

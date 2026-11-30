@@ -45,8 +45,8 @@ final class Term_Meta_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/term-meta-read',
 			array(
-				'label'               => __( 'Read Term Metadata', 'wp-ai-bridge' ),
-				'description'         => __( 'Lists metadata keys or reads one exact metadata key for a WordPress taxonomy term when Advanced Metadata access is enabled.', 'wp-ai-bridge' ),
+				'label'               => 'Read Term Metadata',
+				'description'         => 'Lists metadata keys or reads one exact metadata key for a WordPress taxonomy term when Advanced Metadata access is enabled.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->read_input_schema(),
 				'output_schema'       => $this->read_output_schema(),
@@ -59,8 +59,8 @@ final class Term_Meta_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/term-meta-update',
 			array(
-				'label'               => __( 'Update Term Metadata', 'wp-ai-bridge' ),
-				'description'         => __( 'Creates or replaces one single-value metadata key after checking Advanced Metadata access, WordPress authority, and the expected metadata state.', 'wp-ai-bridge' ),
+				'label'               => 'Update Term Metadata',
+				'description'         => 'Create or replace one term single-value metadata key under Advanced Metadata and native authority. Read term-meta-read first; pass state_hash as expected_state_hash.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->update_input_schema(),
 				'output_schema'       => $this->item_schema(),
@@ -73,8 +73,8 @@ final class Term_Meta_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/term-meta-delete',
 			array(
-				'label'               => __( 'Delete Term Metadata', 'wp-ai-bridge' ),
-				'description'         => __( 'Deletes one single-value metadata key after checking Advanced Metadata, destructive access, WordPress authority, and the expected metadata state.', 'wp-ai-bridge' ),
+				'label'               => 'Delete Term Metadata',
+				'description'         => 'Delete one term single-value metadata key under Advanced Metadata, destructive and native authority. Read term-meta-read first; pass state_hash as expected_state_hash.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->delete_input_schema(),
 				'output_schema'       => $this->delete_output_schema(),

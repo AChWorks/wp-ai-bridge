@@ -29,8 +29,8 @@ final class User_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/users-read',
 			array(
-				'label'               => __( 'Read Users and Roles', 'wp-ai-bridge' ),
-				'description'         => __( 'Lists or retrieves bounded WordPress user and editable-role information without password, token, session, or application-password material.', 'wp-ai-bridge' ),
+				'label'               => 'Read Users and Roles',
+				'description'         => 'Lists or retrieves bounded WordPress user and editable-role information without password, token, session, or application-password material.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -66,8 +66,8 @@ final class User_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/user-upsert',
 			array(
-				'label'               => __( 'Create or Update User', 'wp-ai-bridge' ),
-				'description'         => __( 'Creates or updates a WordPress user and assigns an existing editable role. New credentials are generated internally and never returned or logged.', 'wp-ai-bridge' ),
+				'label'               => 'Create or Update User',
+				'description'         => 'Creates or updates a WordPress user and assigns an existing editable role. New credentials are generated internally and never returned or logged.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->upsert_schema(),
 				'output_schema'       => array(
@@ -87,8 +87,8 @@ final class User_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/user-remove',
 			array(
-				'label'               => __( 'Remove User', 'wp-ai-bridge' ),
-				'description'         => __( 'Removes a user only with an explicit valid content reassignment target; on multisite this removes the user from the current site rather than deleting the network account.', 'wp-ai-bridge' ),
+				'label'               => 'Remove User',
+				'description'         => 'Removes a user only with an explicit valid content reassignment target; on multisite this removes the user from the current site rather than deleting the network account.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

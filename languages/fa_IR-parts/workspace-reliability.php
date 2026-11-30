@@ -49,8 +49,6 @@ return array(
 	'The Workspace document key must already be a valid canonical key.' => 'کلید سند فضای کار باید از ابتدا به شکل معتبر و یکتا نوشته شده باشد.',
 	'Workspace list exceeds limits or is not a dense list; nothing was saved.' => 'فهرست فضای کار از حد مجاز بیشتر است یا آرایه‌ای پیوسته نیست؛ چیزی ذخیره نشد.',
 	'Workspace list contains an invalid or lossy item; nothing was saved.' => 'فهرست فضای کار دارای مورد نامعتبر یا قابل تغییر در پاک‌سازی است؛ چیزی ذخیره نشد.',
-	'Inspect WordPress Site Health' => 'بررسی سلامت سایت وردپرس',
-	'Discovers and explicitly runs one supported native Site Health test using its WordPress permissions; unavailable provider tests are not fabricated.' => 'تست‌های سلامت سایت وردپرس را شناسایی می‌کند و فقط آزمون‌های بومیِ پشتیبانی‌شده را با مجوزهای وردپرس اجرا می‌کند؛ برای آزمون‌های ارائه‌دهنده نتیجه ساختگی نمی‌سازد.',
 	'Site Configuration and native Site Health permission are required.' => 'مجوز پیکربندی سایت و دسترسی بومی سلامت سایت لازم است.',
 	'Invalid Site Health selector.' => 'انتخاب‌گر سلامت سایت نامعتبر است.',
 	'Native Site Health is unavailable in this WordPress runtime.' => 'سلامت سایت بومی در محیط فعلی وردپرس در دسترس نیست.',
@@ -101,7 +99,5 @@ return array(
 	'WordPress vetoed permanent deletion; the unchanged Workspace record was restored.' => 'وردپرس حذف دائمی را رد کرد؛ وضعیت اصلی رکورد Workspace بدون تغییر بازیابی شد.',
 	'Permanent deletion was aborted before WordPress cleanup; the unchanged Workspace record was restored.' => 'حذف دائمی پیش از شروع پاک‌سازی وردپرس متوقف شد؛ وضعیت اصلی رکورد Workspace بدون تغییر بازیابی شد.',
 	'Workspace record is pending permanent deletion and cannot be modified.' => 'رکورد Workspace در انتظار حذف دائمی است و امکان ویرایش آن وجود ندارد.',
-	'Permanently Delete Exact Workspace Record' => 'حذف دائمی یک رکورد دقیق Workspace',
-	'Permanently deletes one explicitly confirmed, project-bound private Workspace record with exact blog, record, and version/hash checks. Never clears all Workspace.' => 'یک رکورد خصوصی Workspace متصل به پروژه را فقط با تأیید صریح و بررسی دقیق سایت، شناسهٔ رکورد و نسخه/هش به‌طور دائمی حذف می‌کند؛ هرگز کل Workspace را پاک نمی‌کند.',
 	'Deletion requires authenticated MCP site-administrator authority and enabled destructive grants.' => 'حذف به احراز هویت MCP مدیر سایت و مجوزهای مخرب فعال نیاز دارد.',
 );

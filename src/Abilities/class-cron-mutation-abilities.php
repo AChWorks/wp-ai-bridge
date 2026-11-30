@@ -37,8 +37,8 @@ final class Cron_Mutation_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/cron-events-manage',
 			array(
-				'label'               => __( 'Manage Authorized WordPress Cron Events', 'wp-ai-bridge' ),
-				'description'         => __( 'Manage WP-Cron using an installed-provider profile: profiles, schedule, reschedule, unschedule or approved run_now. For explicitly delegated administrator cancellation without a profile, discover the event with scheduler-read and cancel with scheduler-manage under its own grants. run_now requires the approved provider runner and verified effect.', 'wp-ai-bridge' ),
+				'label'               => 'Manage Authorized WordPress Cron Events',
+				'description'         => 'Manage WP-Cron using an installed-provider profile: profiles, schedule, reschedule, unschedule or approved run_now. For explicitly delegated administrator cancellation without a profile, discover the event with scheduler-read and cancel with scheduler-manage under its own grants. run_now requires the approved provider runner and verified effect.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

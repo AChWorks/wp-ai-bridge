@@ -30,8 +30,8 @@ final class Database_Write_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/database-write',
 			array(
-				'label'               => __( 'Manage Typed Database Transactions', 'wp-ai-bridge' ),
-				'description'         => __( 'Describe supported installation tables, inspect exact row state, stage private value bytes, and execute receipt-bound insert/update/delete batches. Requires explicit Database Inspection, Sensitive Database Read and Database Write; deletion and destructive recovery additionally require Database Delete. Multisite requires actual Super Admin and network authority.', 'wp-ai-bridge' ),
+				'label'               => 'Manage Typed Database Transactions',
+				'description'         => 'Describe supported installation tables, inspect exact row state, stage private value bytes, and execute receipt-bound insert/update/delete batches. Requires explicit Database Inspection, Sensitive Database Read and Database Write; deletion and destructive recovery additionally require Database Delete. Multisite requires actual Super Admin and network authority.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->schema(),
 				'output_schema'       => array( 'type' => 'object' ),

@@ -48,8 +48,8 @@ final class Registered_Settings_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/registered-settings-list',
 			array(
-				'label'               => __( 'List Registered Settings', 'wp-ai-bridge' ),
-				'description'         => __( 'Discovers non-sensitive WordPress settings currently registered for the REST API without returning their values.', 'wp-ai-bridge' ),
+				'label'               => 'List Registered Settings',
+				'description'         => 'Discovers non-sensitive WordPress settings currently registered for the REST API without returning their values.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -77,8 +77,8 @@ final class Registered_Settings_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/registered-setting-read',
 			array(
-				'label'               => __( 'Read Registered Setting', 'wp-ai-bridge' ),
-				'description'         => __( 'Reads one exact non-sensitive REST-registered WordPress setting under Site Configuration authority.', 'wp-ai-bridge' ),
+				'label'               => 'Read Registered Setting',
+				'description'         => 'Reads one exact non-sensitive REST-registered WordPress setting under Site Configuration authority.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->name_input_schema(),
 				'output_schema'       => $this->value_schema(),
@@ -90,8 +90,8 @@ final class Registered_Settings_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/registered-setting-update',
 			array(
-				'label'               => __( 'Update Registered Setting', 'wp-ai-bridge' ),
-				'description'         => __( 'Updates one exact non-sensitive REST-registered WordPress setting through the fixed Core settings route.', 'wp-ai-bridge' ),
+				'label'               => 'Update Registered Setting',
+				'description'         => 'Updates one exact non-sensitive REST-registered WordPress setting through the fixed Core settings route.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

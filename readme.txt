@@ -82,7 +82,7 @@ WP AI Bridge retains private Workspace data and bounded activity metadata on the
 = 0.8.0 =
 * Add native Additional CSS, Site Editor templates/parts and Global Styles, registered/managed patterns, scoped object-cache operations and independent native draft duplication.
 * Add user-confirmed one-use browser file handoff through private transfers, with expiry, revocation and durable receipt recovery.
-* Clarify AI-facing Ability contracts and native CSS mismatch diagnostics. Preserve existing permissions and provider-owned cache/metadata behavior.
+* Clarify canonical English AI-facing Ability contracts across locales and native CSS mismatch diagnostics. Preserve human localization, existing permissions and provider-owned cache/metadata behavior.
 * Extend official MCP Adapter compatibility testing to 0.7.2 and validate upgrade continuity from published 0.7.4.
 
 = 0.7.4 =

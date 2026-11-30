@@ -131,8 +131,8 @@ final class WXR_Import_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/wxr-import-plan',
 			array(
-				'label'               => __( 'Plan Official WordPress WXR Import', 'wp-ai-bridge' ),
-				'description'         => __( 'Reads a verified WXR private transfer with the installed official Importer, detects conflicts and author mappings, and returns a principal-bound consent token without mutating WordPress.', 'wp-ai-bridge' ),
+				'label'               => 'Plan Official WordPress WXR Import',
+				'description'         => 'Reads a verified WXR private transfer with the installed official Importer, detects conflicts and author mappings, and returns a principal-bound consent token without mutating WordPress.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $base_input,
 				'output_schema'       => $plan_output,
@@ -154,8 +154,8 @@ final class WXR_Import_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/wxr-import-execute',
 			array(
-				'label'               => __( 'Execute Reviewed WordPress WXR Import', 'wp-ai-bridge' ),
-				'description'         => __( 'Once-only, explicitly confirmed native WordPress Importer mutation on the exact private WXR plan. No new users or remote media downloads. Native effects are non-atomic; a timeout must NOT be retried.', 'wp-ai-bridge' ),
+				'label'               => 'Execute Reviewed WordPress WXR Import',
+				'description'         => 'Once-only, explicitly confirmed native WordPress Importer mutation on the exact private WXR plan. No new users or remote media downloads. Native effects are non-atomic; a timeout must NOT be retried.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $execution_input,
 				'output_schema'       => array(

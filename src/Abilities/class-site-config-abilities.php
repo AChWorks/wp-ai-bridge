@@ -31,8 +31,8 @@ final class Site_Config_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/site-settings-read',
 			array(
-				'label'               => __( 'Read Site Settings', 'wp-ai-bridge' ),
-				'description'         => __( 'Reads the bounded Core WordPress settings used for site building without exposing arbitrary options.', 'wp-ai-bridge' ),
+				'label'               => 'Read Site Settings',
+				'description'         => 'Reads the bounded Core WordPress settings used for site building without exposing arbitrary options.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -48,8 +48,8 @@ final class Site_Config_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/site-settings-update',
 			array(
-				'label'               => __( 'Update Site Settings', 'wp-ai-bridge' ),
-				'description'         => __( 'Updates only the named builder-relevant Core WordPress settings and reports permalink/front-page impact.', 'wp-ai-bridge' ),
+				'label'               => 'Update Site Settings',
+				'description'         => 'Updates only the named builder-relevant Core WordPress settings and reports permalink/front-page impact.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->update_schema(),
 				'output_schema'       => array(
@@ -75,8 +75,8 @@ final class Site_Config_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/core-update-status',
 			array(
-				'label'               => __( 'Read WordPress Core Update Status', 'wp-ai-bridge' ),
-				'description'         => __( 'Reads cached WordPress Core update offers and check freshness; never checks for or installs an update.', 'wp-ai-bridge' ),
+				'label'               => 'Read WordPress Core Update Status',
+				'description'         => 'Reads cached WordPress Core update offers and check freshness; never checks for or installs an update.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

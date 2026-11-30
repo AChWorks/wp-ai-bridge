@@ -1,8 +1,6 @@
 <?php
 /** Persian translations for public Ability contract inspection. */
 return array(
-	'Read Ability Contracts' => 'خواندن قرارداد قابلیت‌ها',
-	'Lists public native Ability contracts with pagination or reads one exact contract. Discovery does not execute operations or establish target permissions.' => 'قرارداد قابلیت‌های عمومی را با صفحه‌بندی فهرست می‌کند یا یک قرارداد مشخص را می‌خواند. کشف قابلیت، عملیاتی را اجرا نمی‌کند و مجوز دسترسی به هدف را تعیین نمی‌کند.',
 	'Site Read access and the WordPress read capability are required to inspect Ability contracts.' => 'برای بررسی قرارداد قابلیت‌ها، دسترسی خواندن سایت و مجوز خواندن وردپرس لازم است.',
 	'The WordPress Abilities registry is not available.' => 'فهرست ثبت قابلیت‌های وردپرس در دسترس نیست.',
 	'The requested public Ability contract is not available.' => 'قرارداد قابلیت عمومی درخواست‌شده در دسترس نیست.',

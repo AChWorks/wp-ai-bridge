@@ -232,6 +232,33 @@ $GLOBALS['wpai_test']['options'][ Settings::OPTION_NAME ] = $settings->defaults(
 $registrar = new Registrar( $environment, $settings, $permissions );
 $registrar->register_category();
 $registrar->register_abilities();
+// Prove registration itself is locale-independent, not merely catalog
+// projection after a registry was initialized in English.
+function wpai_assert_english_contract_registration( Registrar $registrar ) {
+	$registrar->register_category();
+	$keys = array_flip( array( 'label', 'description', 'category', 'input_schema', 'output_schema', 'meta' ) );
+	$snapshot = static function () use ( $keys ) {
+		return array_map( static fn( $args ) => array_intersect_key( $args, $keys ), $GLOBALS['wpai_test']['registered_abilities'] );
+	};
+	$before = $snapshot();
+	$categories = $GLOBALS['wpai_test']['registered_categories'];
+	foreach ( $before as $name => $args ) {
+		wpai_assert( '' !== trim( $args['label'] ) && '' !== trim( $args['description'] ) && 1 === preg_match( '/^[\x20-\x7e]+$/D', $args['label'] ) && 1 === preg_match( '/^[\x20-\x7e]+$/D', $args['description'] ), 'English registration metadata missing: ' . $name );
+	}
+	$GLOBALS['wpai_test_gettext'] = static fn( $text, $domain ) => 'wp-ai-bridge' === $domain ? 'translated: ' . $text : $text;
+	try {
+		wpai_assert( 'translated: Dashboard' === __( 'Dashboard', 'wp-ai-bridge' ), 'Synthetic locale did not activate.' );
+		$GLOBALS['wpai_test']['registered_abilities'] = array();
+		$GLOBALS['wpai_test']['registered_categories'] = array();
+		$registrar->register_category();
+		$registrar->register_abilities();
+		wpai_assert( $before === $snapshot(), 'Bridge Ability contracts changed under translation.' );
+		wpai_assert( $categories === $GLOBALS['wpai_test']['registered_categories'], 'Bridge category changed under translation.' );
+	} finally {
+		unset( $GLOBALS['wpai_test_gettext'] );
+	}
+}
+wpai_assert_english_contract_registration( $registrar );
 wpai_assert( isset( $GLOBALS['wpai_test']['registered_categories'][ Registrar::CATEGORY ] ), 'Bridge ability category is registered.' );
 wpai_assert( isset( $GLOBALS['wpai_test']['registered_abilities']['wp-ai-bridge/bridge-info'] ), 'Bridge discovery ability is registered.' );
 wpai_assert( isset( $GLOBALS['wpai_test']['registered_abilities']['wp-ai-bridge/site-context'] ), 'Site context ability is registered.' );
@@ -433,6 +460,7 @@ eval( 'class GFAPI {
 $GLOBALS['wpai_test']['registered_abilities'] = array();
 $gf_registrar = new Registrar( $environment, $settings, $permissions );
 $gf_registrar->register_abilities();
+wpai_assert_english_contract_registration( $gf_registrar );
 wpai_assert( isset( $GLOBALS['wpai_test']['registered_abilities']['wp-ai-bridge/gravity-forms-read'] ), 'Documented GFAPI surface registers the Bridge fallback when no native Gravity Forms Ability is observed.' );
 wpai_assert( isset( $GLOBALS['wpai_test']['registered_abilities']['wp-ai-bridge/gravity-form-upsert'] ), 'GFAPI fallback includes form creation/update.' );
 wpai_assert( isset( $GLOBALS['wpai_test']['registered_abilities']['wp-ai-bridge/gravity-form-status'] ), 'GFAPI fallback includes form activation state.' );

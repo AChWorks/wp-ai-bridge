@@ -34,8 +34,8 @@ final class Integration_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/integration-status',
 			array(
-				'label'               => __( 'Integration Status', 'wp-ai-bridge' ),
-				'description'         => __( 'Reports supported optional provider integration modes and observed public provider abilities without requiring those providers.', 'wp-ai-bridge' ),
+				'label'               => 'Integration Status',
+				'description'         => 'Reports supported optional provider integration modes and observed public provider abilities without requiring those providers.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

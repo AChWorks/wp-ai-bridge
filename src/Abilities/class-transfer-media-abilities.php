@@ -37,8 +37,8 @@ final class Transfer_Media_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/transfer-media-import',
 			array(
-				'label'               => __( 'Import Verified Transfer into Media', 'wp-ai-bridge' ),
-				'description'         => __( 'Consumes one previously verified private transfer as a new WordPress Media Library file. Side effects are not automatically retried. Does not install, unpack or run archives.', 'wp-ai-bridge' ),
+				'label'               => 'Import Verified Transfer into Media',
+				'description'         => 'Consumes one previously verified private transfer as a new WordPress Media Library file. Side effects are not automatically retried. Does not install, unpack or run archives.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

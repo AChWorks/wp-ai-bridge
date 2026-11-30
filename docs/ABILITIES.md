@@ -1,6 +1,6 @@
 # Ability reference
 
-Bridge-owned Ability names use the `wp-ai-bridge/` namespace.
+Bridge-owned Ability names use the `wp-ai-bridge/` namespace. Bridge-owned labels, descriptions and schema metadata are canonical English, independent of site/user locale. Keep descriptions concise and distinguish selection, required inputs, scope, effect and recovery where relevant. Register these strings directly; do not route them through gettext or maintain parallel translated catalogs. Preserve localization of human admin/consent messages and the original metadata/data supplied by Core and other providers.
 
 The baseline installation registers the core Bridge surfaces below. Optional Gravity Forms and Code Snippets fallbacks are registered only when their supported provider APIs are available. Astra and other suitable provider Abilities are reused rather than duplicated. **This reference follows current maintained source; a deployed release may be older.** For an actual site, check its `bridge-info` plugin version and then discover available Abilities through its authenticated MCP Adapter/Gateway route. Listing an Ability does not establish executable WordPress/provider permission.
 

@@ -53,8 +53,8 @@ final class Media_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/media-read',
 			array(
-				'label'               => __( 'Read Media', 'wp-ai-bridge' ),
-				'description'         => __( 'Lists or retrieves Media Library attachments without exposing server filesystem paths.', 'wp-ai-bridge' ),
+				'label'               => 'Read Media',
+				'description'         => 'Lists or retrieves Media Library attachments without exposing server filesystem paths.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->read_input_schema(),
 				'output_schema'       => $this->read_output_schema(),
@@ -67,8 +67,8 @@ final class Media_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/media-upload',
 			array(
-				'label'               => __( 'Upload Media', 'wp-ai-bridge' ),
-				'description'         => __( 'Uploads base64-encoded media through WordPress upload and MIME handling. Client-supplied server paths are not accepted.', 'wp-ai-bridge' ),
+				'label'               => 'Upload Media',
+				'description'         => 'Uploads base64-encoded media through WordPress upload and MIME handling. Client-supplied server paths are not accepted.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->upload_input_schema(),
 				'output_schema'       => $this->item_schema(),
@@ -81,8 +81,8 @@ final class Media_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/media-import-url',
 			array(
-				'label'               => __( 'Import Media from URL', 'wp-ai-bridge' ),
-				'description'         => __( 'Downloads safe HTTP(S) media into the Media Library when Remote Media and Builder Write are enabled.', 'wp-ai-bridge' ),
+				'label'               => 'Import Media from URL',
+				'description'         => 'Downloads safe HTTP(S) media into the Media Library when Remote Media and Builder Write are enabled.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->import_url_input_schema(),
 				'output_schema'       => $this->item_schema(),
@@ -95,8 +95,8 @@ final class Media_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/media-update',
 			array(
-				'label'               => __( 'Update Media', 'wp-ai-bridge' ),
-				'description'         => __( 'Updates bounded Media Library metadata and attachment parent using WordPress APIs.', 'wp-ai-bridge' ),
+				'label'               => 'Update Media',
+				'description'         => 'Updates bounded Media Library metadata and attachment parent using WordPress APIs.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->update_input_schema(),
 				'output_schema'       => $this->item_schema(),
@@ -109,8 +109,8 @@ final class Media_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/media-delete',
 			array(
-				'label'               => __( 'Delete Media', 'wp-ai-bridge' ),
-				'description'         => __( 'Permanently deletes a Media Library attachment when destructive access is enabled.', 'wp-ai-bridge' ),
+				'label'               => 'Delete Media',
+				'description'         => 'Permanently deletes a Media Library attachment when destructive access is enabled.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

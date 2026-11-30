@@ -46,8 +46,8 @@ final class Comment_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/comments-read',
 			array(
-				'label'               => __( 'Read Comments', 'wp-ai-bridge' ),
-				'description'         => __( 'Lists or retrieves bounded WordPress comment data through the fixed Core comments REST contract.', 'wp-ai-bridge' ),
+				'label'               => 'Read Comments',
+				'description'         => 'Lists or retrieves bounded WordPress comment data through the fixed Core comments REST contract.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->read_input_schema(),
 				'output_schema'       => $this->read_output_schema(),
@@ -59,8 +59,8 @@ final class Comment_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/comment-reply',
 			array(
-				'label'               => __( 'Reply to Comment', 'wp-ai-bridge' ),
-				'description'         => __( 'Creates one reply through the fixed Core comments REST contract without exposing author, IP, status, or metadata overrides.', 'wp-ai-bridge' ),
+				'label'               => 'Reply to Comment',
+				'description'         => 'Creates one reply through the fixed Core comments REST contract without exposing author, IP, status, or metadata overrides.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -96,8 +96,8 @@ final class Comment_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/comment-status',
 			array(
-				'label'               => __( 'Moderate Comment', 'wp-ai-bridge' ),
-				'description'         => __( 'Changes one comment moderation status through WordPress Core comment lifecycle APIs.', 'wp-ai-bridge' ),
+				'label'               => 'Moderate Comment',
+				'description'         => 'Changes one comment moderation status through WordPress Core comment lifecycle APIs.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -123,8 +123,8 @@ final class Comment_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/comment-delete',
 			array(
-				'label'               => __( 'Trash or Delete Comment', 'wp-ai-bridge' ),
-				'description'         => __( 'Moves one comment to Trash or permanently deletes it when both Comments and Users & Destructive access are enabled.', 'wp-ai-bridge' ),
+				'label'               => 'Trash or Delete Comment',
+				'description'         => 'Moves one comment to Trash or permanently deletes it when both Comments and Users & Destructive access are enabled.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

@@ -35,8 +35,8 @@ final class File_Transfer_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/file-bytes-read',
 			array(
-				'label'               => __( 'Read File Bytes', 'wp-ai-bridge' ),
-				'description'         => __( 'Reads existing authorized WordPress Media Library file bytes using identity-bound, Base64 MCP windows. Not a downloadable attachment or server path.', 'wp-ai-bridge' ),
+				'label'               => 'Read File Bytes',
+				'description'         => 'Reads existing authorized WordPress Media Library file bytes using identity-bound, Base64 MCP windows. Not a downloadable attachment or server path.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

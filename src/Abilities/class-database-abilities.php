@@ -35,8 +35,8 @@ final class Database_Abilities {
 			$registered[] = wp_register_ability(
 				'wp-ai-bridge/' . $name,
 				array(
-					'label'               => $raw ? __( 'Read Sensitive Database Values', 'wp-ai-bridge' ) : __( 'Inspect Installation Database', 'wp-ai-bridge' ),
-					'description'         => $raw ? __( 'Read exact installation/plugin table bytes, including potential secrets, with bounded pages and hash-checked cell windows. Requires explicit Sensitive Database Read and Database Inspection; multisite requires Super Admin.', 'wp-ai-bridge' ) : __( 'Discover installation-prefixed base tables, columns and indexes through the current WordPress connection. No record/default values; multisite requires Super Admin.', 'wp-ai-bridge' ),
+					'label'               => $raw ? 'Read Sensitive Database Values' : 'Inspect Installation Database',
+					'description'         => $raw ? 'Read exact installation/plugin table bytes, including potential secrets, with bounded pages and hash-checked cell windows. Requires explicit Sensitive Database Read and Database Inspection; multisite requires Super Admin.' : 'Discover installation-prefixed base tables, columns and indexes through the current WordPress connection. No record/default values; multisite requires Super Admin.',
 					'category'            => Registrar::CATEGORY,
 					'input_schema'        => $this->schema( $raw ),
 					'output_schema'       => array( 'type' => 'object' ),
