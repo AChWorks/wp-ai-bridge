@@ -51,8 +51,8 @@ final class Navigation_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/navigation-read',
 			array(
-				'label'               => __( 'Read Navigation', 'wp-ai-bridge' ),
-				'description'         => __( 'Inspects classic menus, theme menu locations, and block-navigation entities available on the current site.', 'wp-ai-bridge' ),
+				'label'               => 'Read Navigation',
+				'description'         => 'Inspects classic menus, theme menu locations, and block-navigation entities available on the current site.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -69,8 +69,8 @@ final class Navigation_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/classic-navigation-mutate',
 			array(
-				'label'               => __( 'Mutate Classic Navigation', 'wp-ai-bridge' ),
-				'description'         => __( 'Creates or updates classic menus, menu items, ordering, and theme menu-location assignments; permanent item removal additionally requires destructive access.', 'wp-ai-bridge' ),
+				'label'               => 'Mutate Classic Navigation',
+				'description'         => 'Creates or updates classic menus, menu items, ordering, and theme menu-location assignments; permanent item removal additionally requires destructive access.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->mutate_input_schema(),
 				'output_schema'       => array(

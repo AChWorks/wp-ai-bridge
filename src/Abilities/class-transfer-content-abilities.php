@@ -43,8 +43,8 @@ final class Transfer_Content_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/transfer-content-commit',
 			array(
-				'label'               => __( 'Commit Verified Text to WordPress Content', 'wp-ai-bridge' ),
-				'description'         => __( 'Creates a draft or updates one editable WordPress post using a verified private text transfer. Updates require an exact current content identity. A claimed effect is never blindly retried.', 'wp-ai-bridge' ),
+				'label'               => 'Commit Verified Text to WordPress Content',
+				'description'         => 'Creates a draft or updates one editable WordPress post using a verified private text transfer. Updates require an exact current content identity. A claimed effect is never blindly retried.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

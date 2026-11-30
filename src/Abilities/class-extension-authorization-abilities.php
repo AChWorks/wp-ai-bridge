@@ -43,8 +43,8 @@ final class Extension_Authorization_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/extension-authorization',
 			array(
-				'label'               => __( 'Inspect Extension Authorization', 'wp-ai-bridge' ),
-				'description'         => __( 'Checks current Bridge access groups and native WordPress capability for an exact plugin or theme lifecycle action without executing it. Target and environment remain unverified.', 'wp-ai-bridge' ),
+				'label'               => 'Inspect Extension Authorization',
+				'description'         => 'Checks current Bridge access groups and native WordPress capability for an exact plugin or theme lifecycle action without executing it. Target and environment remain unverified.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->authorization_input_schema(),
 				'output_schema'       => $this->authorization_output_schema(),

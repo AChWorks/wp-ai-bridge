@@ -1,14 +1,5 @@
 <?php
 return array(
-	'Read User Metadata' => 'خواندن فراداده کاربر',
-	'Read Comment Metadata' => 'خواندن فراداده دیدگاه',
-	'Update User Metadata' => 'به‌روزرسانی فراداده کاربر',
-	'Update Comment Metadata' => 'به‌روزرسانی فراداده دیدگاه',
-	'Delete User Metadata' => 'حذف فراداده کاربر',
-	'Delete Comment Metadata' => 'حذف فراداده دیدگاه',
-	'Lists bounded metadata state or reads one exact authorized metadata key when Advanced Metadata access is enabled.' => 'در صورت فعال بودن دسترسی فراداده پیشرفته، وضعیت محدود فراداده را فهرست می‌کند یا یک کلید دقیق و مجاز را می‌خواند.',
-	'Creates or replaces one authorized single-value metadata key with exact stale-state protection.' => 'یک کلید فراداده تک‌مقداری مجاز را با حفاظت دقیق در برابر وضعیت منقضی ایجاد یا جایگزین می‌کند.',
-	'Deletes one authorized single-value metadata key with exact stale-state protection and destructive access.' => 'یک کلید فراداده تک‌مقداری مجاز را با حفاظت دقیق در برابر وضعیت منقضی و دسترسی مخرب حذف می‌کند.',
 	'A metadata key is required.' => 'یک کلید فراداده الزامی است.',
 	'Advanced Metadata access is disabled in WP AI Bridge settings.' => 'دسترسی فراداده پیشرفته در تنظیمات WP AI Bridge غیرفعال است.',
 	'Authentication, authorization, session, or credential-like metadata keys are outside the generic Bridge metadata surface.' => 'کلیدهای فراداده مربوط به احراز هویت، مجوز، نشست یا اطلاعات اعتباری خارج از سطح عمومی فراداده بریج هستند.',

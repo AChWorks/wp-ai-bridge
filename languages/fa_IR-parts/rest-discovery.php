@@ -3,8 +3,6 @@
 return array(
 	'Registered REST Discovery' => 'کشف مسیرهای ثبت‌شده REST',
 	'Allow WordPress administrators to inspect bounded registered REST route contracts. This does not authorize executing REST routes.' => 'به مدیران وردپرس اجازه می‌دهد قراردادهای محدود مسیرهای ثبت‌شده REST را بررسی کنند. این مجوز شامل اجرای مسیرهای REST نیست.',
-	'Read Registered REST Routes' => 'خواندن مسیرهای ثبت‌شده REST',
-	'Discovers registered WordPress REST route names and bounded public index contracts. Does not run routes or determine execution permission.' => 'نام مسیرهای ثبت‌شده REST وردپرس و قراردادهای محدود نمایه عمومی آن‌ها را پیدا می‌کند. هیچ مسیری را اجرا نمی‌کند و مجوز اجرا را تعیین نمی‌کند.',
 	'REST discovery requires an enabled Bridge grant and WordPress administration permission.' => 'کشف REST به مجوز فعال Bridge و اختیار مدیریتی وردپرس نیاز دارد.',
 	'The native WordPress REST route registry is unavailable.' => 'فهرست اصلی مسیرهای REST وردپرس در دسترس نیست.',
 	'The exact registered REST route was not found.' => 'مسیر REST ثبت‌شده دقیق درخواست‌شده پیدا نشد.',

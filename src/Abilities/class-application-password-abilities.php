@@ -42,8 +42,8 @@ final class Application_Password_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/application-passwords-read',
 			array(
-				'label'               => __( 'Read Application Passwords', 'wp-ai-bridge' ),
-				'description'         => __( 'Lists or retrieves bounded WordPress Application Password metadata without exposing stored hashes or reusable credentials.', 'wp-ai-bridge' ),
+				'label'               => 'Read Application Passwords',
+				'description'         => 'Lists or retrieves bounded WordPress Application Password metadata without exposing stored hashes or reusable credentials.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->read_input_schema(),
 				'output_schema'       => $this->read_output_schema(),
@@ -55,8 +55,8 @@ final class Application_Password_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/application-password-create',
 			array(
-				'label'               => __( 'Create Application Password', 'wp-ai-bridge' ),
-				'description'         => __( 'Creates one WordPress Application Password through Core and returns the generated credential once in this response only.', 'wp-ai-bridge' ),
+				'label'               => 'Create Application Password',
+				'description'         => 'Creates one WordPress Application Password through Core and returns the generated credential once in this response only.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->create_input_schema(),
 				'output_schema'       => $this->create_output_schema(),
@@ -68,8 +68,8 @@ final class Application_Password_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/application-password-update',
 			array(
-				'label'               => __( 'Update Application Password', 'wp-ai-bridge' ),
-				'description'         => __( 'Renames one exact WordPress Application Password through the fixed Core REST contract.', 'wp-ai-bridge' ),
+				'label'               => 'Update Application Password',
+				'description'         => 'Renames one exact WordPress Application Password through the fixed Core REST contract.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->update_input_schema(),
 				'output_schema'       => $this->item_schema(),
@@ -81,8 +81,8 @@ final class Application_Password_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/application-password-delete',
 			array(
-				'label'               => __( 'Revoke Application Password', 'wp-ai-bridge' ),
-				'description'         => __( 'Revokes one exact WordPress Application Password through Core.', 'wp-ai-bridge' ),
+				'label'               => 'Revoke Application Password',
+				'description'         => 'Revokes one exact WordPress Application Password through Core.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->item_target_schema(),
 				'output_schema'       => $this->delete_output_schema( false ),
@@ -94,8 +94,8 @@ final class Application_Password_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/application-passwords-delete-all',
 			array(
-				'label'               => __( 'Revoke All Application Passwords', 'wp-ai-bridge' ),
-				'description'         => __( 'Revokes every WordPress Application Password for one exact user only after an explicit revoke-all confirmation token.', 'wp-ai-bridge' ),
+				'label'               => 'Revoke All Application Passwords',
+				'description'         => 'Revokes every WordPress Application Password for one exact user only after an explicit revoke-all confirmation token.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->delete_all_input_schema(),
 				'output_schema'       => $this->delete_output_schema( true ),

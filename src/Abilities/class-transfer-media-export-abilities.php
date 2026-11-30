@@ -36,8 +36,8 @@ final class Transfer_Media_Export_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/transfer-media-export',
 			array(
-				'label'               => __( 'Export Media as Private Transfer', 'wp-ai-bridge' ),
-				'description'         => __( 'Creates an authenticated private byte snapshot of one readable WordPress Media attachment; retrieve bounded windows using private-transfer read.', 'wp-ai-bridge' ),
+				'label'               => 'Export Media as Private Transfer',
+				'description'         => 'Creates an authenticated private byte snapshot of one readable WordPress Media attachment; retrieve bounded windows using private-transfer read.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

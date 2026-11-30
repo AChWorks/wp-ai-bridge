@@ -104,6 +104,40 @@ try {
 	$one    = $modern['result']['structuredContent'] ?? array();
 	$two    = $legacy['result']['structuredContent'] ?? array();
 	wpai134_review_require( true === ( $one['success'] ?? false ) && $one === $two, 'Modern and legacy exact Ability contract differ.' );
+	// Discover the new tools using the same search and exact-contract calls
+	// exposed to AI clients. Verify actual modern/legacy catalog parity,
+	// not just that an Ability is registered.
+	$selection = array(
+		'additional-css' => array( 'additional-css-read', 'additional-css-update' ),
+		'design-templates' => array( 'design-templates-read', 'design-templates-upsert', 'design-templates-delete' ),
+		'global-styles' => array( 'global-styles-read', 'global-styles-update' ),
+		'registered-patterns' => array( 'registered-patterns-read' ),
+		'managed-pattern-sync' => array( 'managed-pattern-sync-read', 'managed-pattern-sync-write' ),
+		'cache-' => array( 'cache-read', 'cache-invalidate', 'cache-flush-all' ),
+		'content-duplicate' => array( 'content-duplicate' ),
+		'file-handoff' => array( 'file-handoff-create', 'file-handoff-status', 'file-handoff-cancel' ),
+	);
+	foreach ( $selection as $search => $expected ) {
+		$query = array( 'action' => 'list', 'namespace' => 'wp-ai-bridge', 'search' => $search, 'per_page' => 100 );
+		$modern = wpai225_ability( $token, 'wp-ai-bridge/abilities-read', $query );
+		$legacy = wpai134_review_call( $token, $session, 'wp-ai-bridge/abilities-read', $query );
+		$one = $modern['result']['structuredContent'] ?? array();
+		$two = $legacy['result']['structuredContent'] ?? array();
+		wpai134_review_require( true === ( $one['success'] ?? false ) && $one === $two, 'Ability selection catalog differs: ' . $search );
+		$names = array_column( $one['data']['items'] ?? array(), 'name' );
+		foreach ( $expected as $suffix ) {
+			$name = 'wp-ai-bridge/' . $suffix;
+			wpai134_review_require( in_array( $name, $names, true ), 'Discovery did not expose ' . $name );
+			$query = array( 'action' => 'get', 'name' => $name );
+			$modern = wpai225_ability( $token, 'wp-ai-bridge/abilities-read', $query );
+			$legacy = wpai134_review_call( $token, $session, 'wp-ai-bridge/abilities-read', $query );
+			$one = $modern['result']['structuredContent'] ?? array();
+			$two = $legacy['result']['structuredContent'] ?? array();
+			$item = $one['data']['items'][0] ?? array();
+			wpai134_review_require( true === ( $one['success'] ?? false ) && $one === $two && $name === ( $item['name'] ?? '' ) && ! empty( $item['description'] ) && isset( $item['input_schema'], $item['output_schema'], $item['annotations'] ), 'Exact selection contract missing or differs: ' . $name );
+		}
+	}
+
 	$input   = array(
 		'action'    => 'create',
 		'post_type' => 'post',

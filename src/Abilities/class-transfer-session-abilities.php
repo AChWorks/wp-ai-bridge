@@ -43,8 +43,8 @@ final class Transfer_Session_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/private-transfer',
 			array(
-				'label'               => __( 'Transfer Private File Bytes', 'wp-ai-bridge' ),
-				'description'         => __( 'Authenticated, resumable byte staging using begin/append/status/verify/cancel. Never installs, imports, executes or publishes staged data.', 'wp-ai-bridge' ),
+				'label'               => 'Transfer Private File Bytes',
+				'description'         => 'Stage authenticated private bytes: limits, begin with purpose/total_bytes/sha256, append Base64 at exact offset, status, verify, read, cancel or release as allowed by state. Use the matching verified-transfer consumer for native effects; staging never publishes or executes data. For user-mediated browser exchange use file-handoff-create. admin_release is separate unknown-effect cleanup, not rollback.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

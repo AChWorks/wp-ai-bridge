@@ -51,8 +51,8 @@ final class Native_Option_Write_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/native-options-write',
 			array(
-				'label'               => __( 'Manage Native Settings', 'wp-ai-bridge' ),
-				'description'         => __( 'Adds, updates or deletes one explicitly delegated native site or network option with a durable one-dispatch fence. Native callbacks, defaults and sanitization apply; outcomes are not transactional or atomic CAS.', 'wp-ai-bridge' ),
+				'label'               => 'Manage Native Settings',
+				'description'         => 'Adds, updates or deletes one explicitly delegated native site or network option with a durable one-dispatch fence. Native callbacks, defaults and sanitization apply; outcomes are not transactional or atomic CAS.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->input_schema(),
 				'output_schema'       => $this->output_schema(),

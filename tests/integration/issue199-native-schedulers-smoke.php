@@ -83,6 +83,38 @@ try {
 		'expected_snapshot' => $row['snapshot'], 'operation_id' => $hook . '-core-cancel', 'confirm' => true ) );
 	wpai199_scheduler_assert( ! is_wp_error( $cancel ) && false === wp_get_scheduled_event( $hook, $args, $at ), 'Exact native Core cancellation failed.' );
 
+	// #226: unprofiled obsolete Core events use the existing administrator
+	// scheduler path, not the installed-provider profile contract.
+	$retired = $hook . '_retired';
+	$retired_args = array( 'fixture-one', 'fixture-two' );
+	try {
+		wpai199_scheduler_assert( true === wp_schedule_single_event( $at, $retired, array( $retired_args[0] ) ) && true === wp_schedule_event( $at + 3600, 'hourly', $retired, array( $retired_args[1] ) ), 'Could not seed retired Core events.' );
+		$list = $provider->read( array( 'action' => 'list', 'provider' => 'wp_cron', 'hook' => $retired, 'limit' => 10 ) );
+		wpai199_scheduler_assert( ! is_wp_error( $list ) && 2 === count( $list['items'] ) && false === strpos( wp_json_encode( $list ), $retired_args[0] ), 'Retired inventory missing or disclosed private arguments.' );
+		foreach ( $list['items'] as $retired_row ) {
+			wpai199_scheduler_assert( false === $retired_row['callback_registered'], 'Unexpected retired callback registration.' );
+			$request = array( 'action' => 'cancel', 'provider' => 'wp_cron', 'target_id' => $retired_row['target_id'],
+				'expected_snapshot' => $retired_row['snapshot'], 'operation_id' => $retired . '-' . $retired_row['timestamp'], 'confirm' => true );
+			$denied = $provider->manage( array_replace( $request, array( 'confirm' => false ) ) );
+			wpai199_scheduler_assert( is_wp_error( $denied ), 'Unconfirmed retired cancellation was admitted.' );
+			add_action( $retired, $effect );
+			try {
+				$stale = $provider->manage( $request );
+				wpai199_scheduler_assert( is_wp_error( $stale ) && 'scheduler_target_stale' === $stale->get_error_code(), 'Changed callback observation did not invalidate the snapshot.' );
+			} finally {
+				remove_action( $retired, $effect );
+			}
+			$native = $provider->manage( $request );
+			wpai199_scheduler_assert( ! is_wp_error( $native ) && $native['dispatch_attempted'] && 'native_acknowledged' === $native['receipt']['result']['outcome'], 'Existing administrator path could not cancel the exact retired event.' );
+			$status = $provider->manage( array( 'action' => 'status', 'provider' => 'wp_cron', 'operation_id' => $request['operation_id'] ) );
+			wpai199_scheduler_assert( ! is_wp_error( $status ) && $status['historical'] && ! $status['dispatch_attempted'], 'Retired cancellation receipt was not historical.' );
+		}
+		wpai199_scheduler_assert( false === wp_next_scheduled( $retired, array( $retired_args[0] ) ) && false === wp_next_scheduled( $retired, array( $retired_args[1] ) ) && 0 === (int) get_option( $counter, 0 ), 'Retired cancellation did not remove both exact events without executing a callback.' );
+		echo "PASS: #226 existing administrator cancellation of unprofiled single/recurring Core events.\n";
+	} finally {
+		foreach ( $retired_args as $arg ) { wp_clear_scheduled_hook( $retired, array( $arg ) ); }
+	}
+
 	$as_ready = class_exists( 'ActionScheduler', false ) && ActionScheduler::is_initialized();
 	if ( ! $as_ready ) {
 		wpai199_scheduler_assert( is_wp_error( $provider->read( array( 'action' => 'list', 'provider' => 'action_scheduler' ) ) ), 'Absent Action Scheduler simulated a queue.' );

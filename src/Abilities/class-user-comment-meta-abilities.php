@@ -44,8 +44,8 @@ final class User_Comment_Meta_Abilities {
 			$registered[] = wp_register_ability(
 				'wp-ai-bridge/' . $type . '-meta-read',
 				array(
-					'label'               => 'user' === $type ? __( 'Read User Metadata', 'wp-ai-bridge' ) : __( 'Read Comment Metadata', 'wp-ai-bridge' ),
-					'description'         => __( 'Lists bounded metadata state or reads one exact authorized metadata key when Advanced Metadata access is enabled.', 'wp-ai-bridge' ),
+					'label'               => 'user' === $type ? 'Read User Metadata' : 'Read Comment Metadata',
+					'description'         => 'List bounded ' . $type . ' metadata state or read an exact authorized key. Requires Advanced Metadata; credential and protected authority state remain excluded.',
 					'category'            => Registrar::CATEGORY,
 					'input_schema'        => $this->read_input_schema( $type ),
 					'output_schema'       => $this->read_output_schema(),
@@ -57,8 +57,8 @@ final class User_Comment_Meta_Abilities {
 			$registered[] = wp_register_ability(
 				'wp-ai-bridge/' . $type . '-meta-update',
 				array(
-					'label'               => 'user' === $type ? __( 'Update User Metadata', 'wp-ai-bridge' ) : __( 'Update Comment Metadata', 'wp-ai-bridge' ),
-					'description'         => __( 'Creates or replaces one authorized single-value metadata key with exact stale-state protection.', 'wp-ai-bridge' ),
+					'label'               => 'user' === $type ? 'Update User Metadata' : 'Update Comment Metadata',
+					'description'         => 'Create or replace one authorized ' . $type . ' single-value metadata key. Read ' . $type . '-meta-read first; pass state_hash as expected_state_hash.',
 					'category'            => Registrar::CATEGORY,
 					'input_schema'        => $this->update_input_schema( $type ),
 					'output_schema'       => $this->item_schema(),
@@ -70,8 +70,8 @@ final class User_Comment_Meta_Abilities {
 			$registered[] = wp_register_ability(
 				'wp-ai-bridge/' . $type . '-meta-delete',
 				array(
-					'label'               => 'user' === $type ? __( 'Delete User Metadata', 'wp-ai-bridge' ) : __( 'Delete Comment Metadata', 'wp-ai-bridge' ),
-					'description'         => __( 'Deletes one authorized single-value metadata key with exact stale-state protection and destructive access.', 'wp-ai-bridge' ),
+					'label'               => 'user' === $type ? 'Delete User Metadata' : 'Delete Comment Metadata',
+					'description'         => 'Delete one authorized ' . $type . ' single-value metadata key with destructive access. Read ' . $type . '-meta-read first; pass state_hash as expected_state_hash.',
 					'category'            => Registrar::CATEGORY,
 					'input_schema'        => $this->delete_input_schema( $type ),
 					'output_schema'       => $this->delete_output_schema(),

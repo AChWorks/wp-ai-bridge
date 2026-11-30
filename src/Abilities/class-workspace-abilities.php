@@ -50,8 +50,8 @@ final class Workspace_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/workspace-resume',
 			array(
-				'label'               => __( 'Resume Workspace', 'wp-ai-bridge' ),
-				'description'         => __( 'Returns a compact project orientation packet with active tasks and a document index, without dumping Workspace history.', 'wp-ai-bridge' ),
+				'label'               => 'Resume Workspace',
+				'description'         => 'Returns a compact project orientation packet with active tasks and a document index, without dumping Workspace history.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->resume_input_schema(),
 				'output_schema'       => $this->resume_schema(),
@@ -64,8 +64,8 @@ final class Workspace_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/workspace-document',
 			array(
-				'label'               => __( 'Workspace Document', 'wp-ai-bridge' ),
-				'description'         => __( 'Lists, reads, creates, updates, or archives durable Markdown-oriented Workspace documents with stale-write protection.', 'wp-ai-bridge' ),
+				'label'               => 'Workspace Document',
+				'description'         => 'Lists, reads, creates, updates, or archives durable Markdown-oriented Workspace documents with stale-write protection.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->document_input_schema(),
 				'output_schema'       => $this->list_output_schema( $this->document_schema() ),
@@ -78,8 +78,8 @@ final class Workspace_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/workspace-task',
 			array(
-				'label'               => __( 'Workspace Task', 'wp-ai-bridge' ),
-				'description'         => __( 'Lists, reads, creates, updates, transitions, or archives lightweight Workspace tasks with independent progress, review, and delivery state.', 'wp-ai-bridge' ),
+				'label'               => 'Workspace Task',
+				'description'         => 'Lists, reads, creates, updates, transitions, or archives lightweight Workspace tasks with independent progress, review, and delivery state.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->task_input_schema(),
 				'output_schema'       => $this->list_output_schema( $this->task_schema() ),

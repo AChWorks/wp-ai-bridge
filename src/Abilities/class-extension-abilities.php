@@ -40,8 +40,8 @@ final class Extension_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/extensions-read',
 			array(
-				'label'               => __( 'Read Plugins and Themes', 'wp-ai-bridge' ),
-				'description'         => __( 'Lists installed WordPress plugins and themes with bounded lifecycle state.', 'wp-ai-bridge' ),
+				'label'               => 'Read Plugins and Themes',
+				'description'         => 'Lists installed WordPress plugins and themes with bounded lifecycle state.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -62,8 +62,8 @@ final class Extension_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/extension-lifecycle',
 			array(
-				'label'               => __( 'Manage Plugin or Theme Lifecycle', 'wp-ai-bridge' ),
-				'description'         => __( 'Installs WordPress.org extensions or authorized public HTTPS packages and supports explicitly confirmed, identity-checked replacement of an installed extension from a public HTTPS ZIP. Existing update offers remain supported; deletion requires destructive access.', 'wp-ai-bridge' ),
+				'label'               => 'Manage Plugin or Theme Lifecycle',
+				'description'         => 'Installs WordPress.org extensions or authorized public HTTPS packages and supports explicitly confirmed, identity-checked replacement of an installed extension from a public HTTPS ZIP. Existing update offers remain supported; deletion requires destructive access.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->mutate_schema(),
 				'output_schema'       => array(

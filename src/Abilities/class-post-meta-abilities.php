@@ -45,8 +45,8 @@ final class Post_Meta_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/post-meta-read',
 			array(
-				'label'               => __( 'Read Post Metadata', 'wp-ai-bridge' ),
-				'description'         => __( 'Lists metadata keys or reads one exact metadata key for a WordPress post object when Advanced Metadata access is enabled.', 'wp-ai-bridge' ),
+				'label'               => 'Read Post Metadata',
+				'description'         => 'Lists metadata keys or reads one exact metadata key for a WordPress post object when Advanced Metadata access is enabled.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->read_input_schema(),
 				'output_schema'       => $this->read_output_schema(),
@@ -59,8 +59,8 @@ final class Post_Meta_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/post-meta-update',
 			array(
-				'label'               => __( 'Update Post Metadata', 'wp-ai-bridge' ),
-				'description'         => __( 'Creates or replaces one single-value metadata key after checking Advanced Metadata access, WordPress authority, and the expected metadata state.', 'wp-ai-bridge' ),
+				'label'               => 'Update Post Metadata',
+				'description'         => 'Create or replace one post single-value metadata key under Advanced Metadata and native authority. Read post-meta-read first; pass state_hash as expected_state_hash.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->update_input_schema(),
 				'output_schema'       => $this->item_schema(),
@@ -73,8 +73,8 @@ final class Post_Meta_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/post-meta-delete',
 			array(
-				'label'               => __( 'Delete Post Metadata', 'wp-ai-bridge' ),
-				'description'         => __( 'Deletes one single-value metadata key after checking Advanced Metadata, destructive access, WordPress authority, and the expected metadata state.', 'wp-ai-bridge' ),
+				'label'               => 'Delete Post Metadata',
+				'description'         => 'Delete one post single-value metadata key under Advanced Metadata, destructive and native authority. Read post-meta-read first; pass state_hash as expected_state_hash.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->delete_input_schema(),
 				'output_schema'       => $this->delete_output_schema(),

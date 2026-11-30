@@ -47,6 +47,8 @@ Core itself materializes its Cron option; Bridge does not accumulate another com
 
 `wp-ai-bridge/scheduler-manage` supports `schedule`, `cancel`, `run` and `status`. Every effect requires `confirm:true` and a stable 8–128-character `operation_id`. Retain that ID through an uncertain response; changing the ID is not recovery.
 
+For an explicitly authorized obsolete WP-Cron event without an installed-provider profile, use `scheduler-read` with `provider=wp_cron`, then `scheduler-manage` with `action=cancel`, the returned `target_id`, `expected_snapshot` set to its `snapshot`, and explicit confirmation. This is independent of the profile-managed `cron-events-read/manage` workflow and requires the existing Scheduler Manage, Site Configuration and Users & Destructive grants and native administrator/network authority as applicable. Do not infer obsolescence solely from `callback_registered=false`, mix the two families of identifiers/snapshots, or substitute generic callback execution. Verify the exact event is no longer scheduled and unrelated events are retained.
+
 ```json
 {"action":"schedule","provider":"action_scheduler","hook":"installed_registered_hook","args":["example"],"group":"provider-group","schedule_type":"single","timestamp":1893456000,"operation_id":"client-operation-001","confirm":true}
 ```

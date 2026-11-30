@@ -52,8 +52,8 @@ final class Block_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/blocks-read',
 			array(
-				'label'               => __( 'Read Gutenberg Blocks', 'wp-ai-bridge' ),
-				'description'         => __( 'Parses one content object into a structured Gutenberg block tree with stable change fingerprints.', 'wp-ai-bridge' ),
+				'label'               => 'Read Gutenberg Blocks',
+				'description'         => 'Parses one content object into a structured Gutenberg block tree with stable change fingerprints.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->read_input_schema(),
 				'output_schema'       => $this->tree_schema(),
@@ -66,8 +66,8 @@ final class Block_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/blocks-find',
 			array(
-				'label'               => __( 'Find Gutenberg Blocks', 'wp-ai-bridge' ),
-				'description'         => __( 'Scans bounded batches of blocks and returns stable paths and fingerprints without expanding the block tree.', 'wp-ai-bridge' ),
+				'label'               => 'Find Gutenberg Blocks',
+				'description'         => 'Scans bounded batches of blocks and returns stable paths and fingerprints without expanding the block tree.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->find_input_schema(),
 				'output_schema'       => $this->find_output_schema(),
@@ -80,8 +80,8 @@ final class Block_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/blocks-mutate',
 			array(
-				'label'               => __( 'Mutate Gutenberg Blocks', 'wp-ai-bridge' ),
-				'description'         => __( 'Appends, inserts, replaces, or removes one Gutenberg block while preserving unrelated blocks and rejecting stale writes.', 'wp-ai-bridge' ),
+				'label'               => 'Mutate Gutenberg Blocks',
+				'description'         => 'Appends, inserts, replaces, or removes one Gutenberg block while preserving unrelated blocks and rejecting stale writes.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->mutate_input_schema(),
 				'output_schema'       => $this->tree_schema(),

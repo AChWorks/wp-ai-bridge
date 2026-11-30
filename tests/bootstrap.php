@@ -130,7 +130,9 @@ final class WP_Native_Builder_Test_Theme {
 	}
 }
 
-function __( $text, $domain = null ) { return $text; }
+function __( $text, $domain = null ) {
+	return isset( $GLOBALS['wpai_test_gettext'] ) ? call_user_func( $GLOBALS['wpai_test_gettext'], $text, $domain ) : $text;
+}
 function esc_html__( $text, $domain = null ) { return $text; }
 function esc_html( $text ) { return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' ); }
 function esc_attr( $text ) { return htmlspecialchars( (string) $text, ENT_QUOTES, 'UTF-8' ); }

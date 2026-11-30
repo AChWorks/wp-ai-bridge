@@ -34,15 +34,15 @@ final class Filesystem_Abilities {
 	public function register() {
 		$registered = array();
 		foreach ( array(
-			'filesystem-read'     => array( 'read', 'Read Scoped Filesystem', true ),
-			'filesystem-write'    => array( 'write', 'Manage Scoped Filesystem', false ),
-			'filesystem-transfer' => array( 'transfer', 'Exchange Scoped File Bytes', false ),
+			'filesystem-read'     => array( 'read', 'Read Scoped Filesystem', true, 'Discover approved roots, stat/hash exact relative paths, list entries or read byte windows. Use the returned identity for guarded continuation and filesystem-write. Not a Media Library or source-editing API.' ),
+			'filesystem-write'    => array( 'write', 'Manage Scoped Filesystem', false, 'Create directories, write verified filesystem-transfer bytes, copy, move, rename or delete exact approved paths. Read current identities first; retain operation_id for status/recovery. Destructive and executable changes require their existing separate grants.' ),
+			'filesystem-transfer' => array( 'transfer', 'Exchange Scoped File Bytes', false, 'Stage private bytes for an approved filesystem root with limits/begin/append/verify/status/release, or export_begin/export_step/read an exact file. Use filesystem-write to publish verified input; transfer alone does not change the destination.' ),
 		) as $name => $definition ) {
 			$registered[] = wp_register_ability(
 				'wp-ai-bridge/' . $name,
 				array(
 					'label'               => $definition[1],
-					'description'         => 'Administrator-configured filesystem roots, current native authority, exact identities and explicit recovery.',
+					'description'         => $definition[3],
 					'category'            => Registrar::CATEGORY,
 					'input_schema'        => $this->input_schema(),
 					'output_schema'       => array(

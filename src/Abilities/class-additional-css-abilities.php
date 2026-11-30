@@ -38,8 +38,8 @@ final class Additional_CSS_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/additional-css-read',
 			array(
-				'label'               => __( 'Read Native Additional CSS', 'wp-ai-bridge' ),
-				'description'         => __( 'Reads exact installed-theme custom CSS, including stored, rendered or preprocessed bytes. Site Editor Global Styles CSS is a separate native record.', 'wp-ai-bridge' ),
+				'label'               => 'Read Native Additional CSS',
+				'description'         => 'Read native Additional CSS for an installed theme (active stylesheet by default), not Site Editor Global Styles CSS. Use stored, effective or preprocessed. Continue byte windows with offset=next_offset and expected_sha256=content_sha256; retain state_hash for updates.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -69,8 +69,8 @@ final class Additional_CSS_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/additional-css-update',
 			array(
-				'label'               => __( 'Update Native Additional CSS', 'wp-ai-bridge' ),
-				'description'         => __( 'Replaces or resets native custom CSS for the exact installed stylesheet using the Core API, native revision hooks and an observed state precondition. Does not change Global Styles.', 'wp-ai-bridge' ),
+				'label'               => 'Update Native Additional CSS',
+				'description'         => 'Replace the complete native Additional CSS or reset it; does not change Global Styles. Read additional-css-read first for stylesheet and state_hash as expected_state_hash. Replace requires css and existing preprocessed source explicitly; reset omits both. Check the returned match flags.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -291,13 +291,16 @@ final class Additional_CSS_Abilities {
 					if ( ! $lock->is_owned() || ! $this->access->same_context( $origin ) || ! $this->can_update() || is_wp_error( $after ) || (int) $result->ID !== $after['identity']['post_id'] ) {
 						return $this->unknown();
 					}
-					$this->log->record( 'wp-ai-bridge/additional-css-update', 'custom_css', $result->ID, true );
+					$stored_matches       = $after['stored'] === $css;
+					$preprocessed_matches = $after['preprocessed'] === $preprocessed;
+					$confirmed            = $stored_matches && $preprocessed_matches;
+					$this->log->record( 'wp-ai-bridge/additional-css-update', 'custom_css', $result->ID, $confirmed, $confirmed ? '' : 'site_design_readback_differs' );
 					return array_merge(
 						$after['identity'],
 						array(
-							'stored_matches_requested' => $after['stored'] === $css,
-							'preprocessed_matches_requested' => $after['preprocessed'] === $preprocessed,
-							'outcome'                  => 'native_readback',
+							'stored_matches_requested' => $stored_matches,
+							'preprocessed_matches_requested' => $preprocessed_matches,
+							'outcome'                  => $confirmed ? 'native_readback' : 'native_readback_differs',
 							'precondition'             => 'observed_not_atomic_against_external_writers',
 						)
 					);

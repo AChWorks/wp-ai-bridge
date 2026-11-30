@@ -43,8 +43,8 @@ final class Registered_REST_Invocation_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/rest-route-invoke',
 			array(
-				'label'               => __( 'Invoke Registered REST Route', 'wp-ai-bridge' ),
-				'description'         => __( 'Invokes one bounded local registered WordPress REST route under native provider permissions and separately enabled protected lifecycle grants. Unknown effects require full administrator trust and are not idempotent.', 'wp-ai-bridge' ),
+				'label'               => 'Invoke Registered REST Route',
+				'description'         => 'Invokes one bounded local registered WordPress REST route under native provider permissions and separately enabled protected lifecycle grants. Unknown effects require full administrator trust and are not idempotent.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->input_schema(),
 				'output_schema'       => $this->output_schema(),

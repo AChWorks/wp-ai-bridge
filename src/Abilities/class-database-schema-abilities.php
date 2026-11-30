@@ -29,8 +29,8 @@ final class Database_Schema_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/database-schema',
 			array(
-				'label'               => __( 'Manage Database Schema', 'wp-ai-bridge' ),
-				'description'         => __( 'Execute separately delegated typed installation table, column, index and constraint changes with observed preconditions and one-dispatch recovery. DDL is not a transactional rollback or atomic schema CAS. Protected control-table dependencies remain unavailable.', 'wp-ai-bridge' ),
+				'label'               => 'Manage Database Schema',
+				'description'         => 'Execute separately delegated typed installation table, column, index and constraint changes with observed preconditions and one-dispatch recovery. DDL is not a transactional rollback or atomic schema CAS. Protected control-table dependencies remain unavailable.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->schema(),
 				'output_schema'       => array( 'type' => 'object' ),

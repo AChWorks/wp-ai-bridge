@@ -1,7 +1,6 @@
 <?php
 /** Persian strings for hash-guarded bounded revision history reads. */
 return array(
-	'Lists bounded WordPress revision metadata or reads one revision through hash-guarded UTF-8 content and title/excerpt windows.' => 'فرادادهٔ محدود بازبینی‌های وردپرس را فهرست می‌کند یا متن و عنوان/چکیدهٔ یک بازبینی را با پنجره‌های UTF-8 و کنترل هش می‌خواند.',
 	'Revision access is no longer permitted.' => 'دسترسی به بازبینی دیگر مجاز نیست.',
 	'Choose an exact revision_id to read content or text windows.' => 'برای خواندن پنجره‌های محتوا یا متن، revision_id دقیق را مشخص کنید.',
 	'Select either a revision text field or its content, not both.' => 'فقط یکی از فیلد متنی بازبینی یا محتوای آن را انتخاب کنید.',

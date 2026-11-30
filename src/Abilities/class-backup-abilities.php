@@ -22,8 +22,8 @@ final class Backup_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/full-backup',
 			array(
-				'label'               => __( 'Full Installation Backup and Isolated Restore', 'wp-ai-bridge' ),
-				'description'         => __( 'Capture every approved database table and installation file under explicit all-writer quiescence, with private bounded continuation and verified integrity. Restore into a separately approved empty database schema and nonserved root; activation is a separate operation. Unsupported native objects prevent full completion.', 'wp-ai-bridge' ),
+				'label'               => 'Full Installation Backup and Isolated Restore',
+				'description'         => 'Capture every approved database table and installation file under explicit all-writer quiescence, with private bounded continuation and verified integrity. Restore into a separately approved empty database schema and nonserved root; activation is a separate operation. Unsupported native objects prevent full completion.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->schema(),
 				'output_schema'       => array( 'type' => 'object' ),

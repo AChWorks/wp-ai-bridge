@@ -51,8 +51,8 @@ final class Taxonomy_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/terms-read',
 			array(
-				'label'               => __( 'Read Taxonomy Terms', 'wp-ai-bridge' ),
-				'description'         => __( 'Lists or retrieves terms from registered editable WordPress taxonomies.', 'wp-ai-bridge' ),
+				'label'               => 'Read Taxonomy Terms',
+				'description'         => 'Lists or retrieves terms from registered editable WordPress taxonomies.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->read_input_schema(),
 				'output_schema'       => $this->read_output_schema(),
@@ -65,8 +65,8 @@ final class Taxonomy_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/term-upsert',
 			array(
-				'label'               => __( 'Create or Update Taxonomy Term', 'wp-ai-bridge' ),
-				'description'         => __( 'Creates or updates one term in a registered editable taxonomy using WordPress APIs.', 'wp-ai-bridge' ),
+				'label'               => 'Create or Update Taxonomy Term',
+				'description'         => 'Creates or updates one term in a registered editable taxonomy using WordPress APIs.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->upsert_input_schema(),
 				'output_schema'       => $this->term_schema(),
@@ -79,8 +79,8 @@ final class Taxonomy_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/terms-assign',
 			array(
-				'label'               => __( 'Assign Taxonomy Terms', 'wp-ai-bridge' ),
-				'description'         => __( 'Assigns an explicit list of existing term IDs to one content object through WordPress taxonomy APIs.', 'wp-ai-bridge' ),
+				'label'               => 'Assign Taxonomy Terms',
+				'description'         => 'Assigns an explicit list of existing term IDs to one content object through WordPress taxonomy APIs.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -130,8 +130,8 @@ final class Taxonomy_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/term-delete',
 			array(
-				'label'               => __( 'Delete Taxonomy Term', 'wp-ai-bridge' ),
-				'description'         => __( 'Deletes one taxonomy term when destructive access and WordPress taxonomy capabilities allow it.', 'wp-ai-bridge' ),
+				'label'               => 'Delete Taxonomy Term',
+				'description'         => 'Deletes one taxonomy term when destructive access and WordPress taxonomy capabilities allow it.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

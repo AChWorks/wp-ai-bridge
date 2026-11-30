@@ -52,8 +52,8 @@ final class Content_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/content-read',
 			array(
-				'label'               => __( 'Read Content', 'wp-ai-bridge' ),
-				'description'         => __( 'Lists or retrieves posts, pages, and editable custom post types through WordPress APIs.', 'wp-ai-bridge' ),
+				'label'               => 'Read Content',
+				'description'         => 'List or get eligible posts/pages/custom post types; include_content for bodies, use guarded windows for large content. Retain modified_gmt and state_hash for writes. Prefer blocks-read/find for targeted Gutenberg edits.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->read_input_schema(),
 				'output_schema'       => $this->read_output_schema(),
@@ -66,8 +66,8 @@ final class Content_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/content-upsert',
 			array(
-				'label'               => __( 'Create or Update Content', 'wp-ai-bridge' ),
-				'description'         => __( 'Creates or updates one WordPress content object with access-group, capability, and stale-write checks.', 'wp-ai-bridge' ),
+				'label'               => 'Create or Update Content',
+				'description'         => 'Create or update one eligible native content object. Use operation_id for recoverable creation; for full-content replacement read content-read first and pass expected_modified_gmt and expected_state_hash. Live changes require Live Content. For one Gutenberg block prefer blocks-mutate; for large text use transfer-content-commit.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->upsert_input_schema(),
 				'output_schema'       => $this->item_schema( true ),
@@ -80,8 +80,8 @@ final class Content_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/content-duplicate',
 			array(
-				'label'               => __( 'Duplicate Content as Independent Draft', 'wp-ai-bridge' ),
-				'description'         => __( 'Copies ordinary native authoring content into an independent draft with selected taxonomy and media references. Does not clone provider metadata, credentials, identities, publication state or revisions. Use an owning provider operation for specialized records.', 'wp-ai-bridge' ),
+				'label'               => 'Duplicate Content as Independent Draft',
+				'description'         => 'Copy ordinary native content to an independent draft with selected taxonomy and media references. Read source with content-read; pass modified_gmt and state_hash as expected_modified_gmt and expected_state_hash. Reuse operation_id on retry. No provider metadata, credentials, identity, publication state or revisions copied; use owning provider for specialized records.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -123,8 +123,8 @@ final class Content_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/content-delete',
 			array(
-				'label'               => __( 'Trash or Delete Content', 'wp-ai-bridge' ),
-				'description'         => __( 'Moves content to Trash or permanently deletes it when destructive access is enabled.', 'wp-ai-bridge' ),
+				'label'               => 'Trash or Delete Content',
+				'description'         => 'Moves content to Trash or permanently deletes it when destructive access is enabled.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->delete_input_schema(),
 				'output_schema'       => array(
@@ -146,8 +146,8 @@ final class Content_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/revisions-read',
 			array(
-				'label'               => __( 'Read Content Revisions', 'wp-ai-bridge' ),
-				'description'         => __( 'Lists bounded WordPress revision metadata or reads one revision through hash-guarded UTF-8 content and title/excerpt windows.', 'wp-ai-bridge' ),
+				'label'               => 'Read Content Revisions',
+				'description'         => 'Lists bounded WordPress revision metadata or reads one revision through hash-guarded UTF-8 content and title/excerpt windows.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -224,8 +224,8 @@ final class Content_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/revision-restore',
 			array(
-				'label'               => __( 'Restore Content Revision', 'wp-ai-bridge' ),
-				'description'         => __( 'Restores a WordPress revision after checking the expected current content identity.', 'wp-ai-bridge' ),
+				'label'               => 'Restore Content Revision',
+				'description'         => 'Restores a WordPress revision after checking the expected current content identity.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

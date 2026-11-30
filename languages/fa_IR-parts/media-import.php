@@ -1,8 +1,6 @@
 <?php
 return array(
 	'A private temporary staging directory is unavailable; nothing was imported.' => 'فضای موقت خصوصی برای آماده‌سازی فایل در دسترس نیست؛ هیچ فایلی درون‌ریزی نشد.',
-	'Import Media from URL' => 'درون‌ریزی رسانه از URL',
-	'Downloads safe HTTP(S) media into the Media Library when Remote Media and Builder Write are enabled.' => 'وقتی دسترسی «رسانهٔ راه‌دور» و «نوشتن سازنده» فعال باشند، رسانه را از نشانی امن HTTP(S) دریافت و وارد کتابخانهٔ رسانه می‌کند.',
 	'Remote Media' => 'رسانهٔ راه‌دور',
 	'Allow downloads from safe HTTP(S) URLs into the Media Library. Builder Write and WordPress upload capabilities are also required.' => 'دریافت از نشانی‌های امن HTTP(S) و ورود به کتابخانهٔ رسانه را مجاز می‌کند. دسترسی «نوشتن سازنده» و مجوز بارگذاری وردپرس نیز الزامی هستند.',
 	'Remote Media, Builder Write, and the required WordPress upload authority must be enabled.' => 'دسترسی‌های «رسانهٔ راه‌دور»، «نوشتن سازنده» و مجوز لازم بارگذاری وردپرس باید فعال باشند.',

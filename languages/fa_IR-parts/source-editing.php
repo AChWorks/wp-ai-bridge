@@ -1,14 +1,6 @@
 <?php
 /** Persian source-editing translations. */
 return array(
-	'Read Installed Extension Source' => 'خواندن کد منبع افزونه یا پوسته نصب‌شده',
-	'Lists or reads editable installed plugin/theme source files behind the explicit Source Editing trust boundary.' => 'فایل‌های قابل‌ویرایش کد منبع افزونه‌ها و پوسته‌های نصب‌شده را فقط در محدوده اعتماد صریح ویرایش کد منبع فهرست می‌کند یا می‌خواند.',
-	'Preview Installed Extension Source Edit' => 'پیش‌نمایش ویرایش کد منبع افزونه یا پوسته نصب‌شده',
-	'Validates an exact source candidate and binds it to the current installed-file preimage without writing the file.' => 'نسخه پیشنهادی دقیق کد منبع را بدون نوشتن فایل اعتبارسنجی و به وضعیت فعلی همان فایل نصب‌شده متصل می‌کند.',
-	'Apply Installed Extension Source Edit' => 'اعمال ویرایش کد منبع افزونه یا پوسته نصب‌شده',
-	'Applies one exact preview-bound installed plugin/theme source candidate with verified persistence and bounded recovery.' => 'یک نسخه پیشنهادی دقیق و متصل به پیش‌نمایش را با تأیید ذخیره‌سازی و بازیابی محدود روی کد منبع افزونه یا پوسته نصب‌شده اعمال می‌کند.',
-	'Recover Installed Extension Source Edit' => 'بازیابی ویرایش کد منبع افزونه یا پوسته نصب‌شده',
-	'Recovers the single pending Bridge-owned source preimage only when the current file still has the exact candidate identity.' => 'نسخه قبلی نگهداری‌شده توسط Bridge را فقط زمانی بازیابی می‌کند که فایل فعلی هنوز دقیقاً همان نسخه پیشنهادی متعلق به Bridge باشد.',
 	'The submitted source candidate no longer matches the previewed candidate hash.' => 'نسخه کد منبع ارسال‌شده دیگر با هش نسخه پیش‌نمایش‌شده مطابقت ندارد.',
 	'The submitted source candidate is not bound to this exact target and preimage.' => 'نسخه کد منبع ارسال‌شده به این هدف و وضعیت قبلی دقیق متصل نیست.',
 	'The installed source file changed after preview. Read and preview it again before applying.' => 'فایل کد منبع نصب‌شده پس از پیش‌نمایش تغییر کرده است. پیش از اعمال، آن را دوباره بخوانید و پیش‌نمایش کنید.',
@@ -87,12 +79,6 @@ return array(
 	'Bridge could not derive a private replacement identity.' => 'Bridge نتوانست شناسه خصوصی جایگزینی کد منبع را ایجاد کند.',
 	'Source Editing' => 'ویرایش کد منبع',
 	'Allow installed plugin/theme source read, preview, apply, and recovery. Code & Extensions and WordPress file-editor capabilities are also required. Executable PHP is administrator-level code trust, not a sandbox.' => 'خواندن، پیش‌نمایش، اعمال و بازیابی کد منبع افزونه‌ها و پوسته‌های نصب‌شده را مجاز می‌کند. گروه کد و افزونه‌ها و مجوزهای ویرایش فایل وردپرس نیز لازم هستند. PHP اجرایی به معنی اعتماد کد در سطح مدیر است و محیط ایزوله یا sandbox نیست.',
-	'Snapshot Installed Source to Private Transfer' => 'ثبت نسخه خصوصی از کد منبع نصب‌شده',
-	'Freeze one authorized source file for digest-checked private byte windows.' => 'ثبت نسخه‌ای خصوصی از یک فایل منبع مجاز برای خواندن بخش‌های کوچک با کنترل اثرانگشت.',
-	'Preview Verified Private Source Candidate' => 'پیش‌نمایش نسخه پیشنهادی منبع منتقل‌شده',
-	'Validate a verified private source lease against one installed target without editing.' => 'اعتبارسنجی فایل منتقل‌شده نسبت به هدف نصب‌شده بدون تغییر فایل.',
-	'Apply Verified Private Source Candidate' => 'اعمال نسخه پیشنهادی منبع منتقل‌شده',
-	'Apply a preview-bound source lease with existing atomic CAS and recovery.' => 'اعمال فایل منتقل‌شده و متصل به پیش‌نمایش با کنترل تغییر هم‌زمان و بازیابی اتمیک.',
 	'Source was saved but the private transfer claim is uncertain; inspect the exact file, never retry blindly.' => 'کد منبع ذخیره شد اما وضعیت رسید انتقال خصوصی نامشخص است؛ فایل دقیق را بررسی کنید و بدون بررسی دوباره اجرا نکنید.',
 	'Verified private source bytes changed before consumption.' => 'بایت‌های فایل منبع خصوصی پس از تأیید و پیش از استفاده تغییر کردند.',
 	'Source editing needs a finite PHP memory limit to guarantee bounded recovery copies.' => 'برای ویرایش امن منبع و نگهداری نسخه‌های بازیابی، سقف حافظه محدود PHP لازم است.',

@@ -130,8 +130,8 @@ final class Registrar {
 		wp_register_ability_category(
 			self::CATEGORY,
 			array(
-				'label'       => __( 'WP AI Bridge', 'wp-ai-bridge' ),
-				'description' => __( 'Typed WordPress administration abilities exposed by WP AI Bridge.', 'wp-ai-bridge' ),
+				'label'       => 'WP AI Bridge',
+				'description' => 'Typed WordPress administration abilities exposed by WP AI Bridge.',
 			)
 		);
 	}
@@ -151,8 +151,8 @@ final class Registrar {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/bridge-info',
 			array(
-				'label'               => __( 'Bridge Info', 'wp-ai-bridge' ),
-				'description'         => __( 'Returns the bridge dependency state and enabled access groups without exposing secrets.', 'wp-ai-bridge' ),
+				'label'               => 'Bridge Info',
+				'description'         => 'Returns the bridge dependency state and enabled access groups without exposing secrets.',
 				'category'            => self::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

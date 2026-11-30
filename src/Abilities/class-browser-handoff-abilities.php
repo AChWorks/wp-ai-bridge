@@ -31,8 +31,8 @@ final class Browser_Handoff_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/file-handoff-create',
 			array(
-				'label'               => __( 'Create Temporary Browser File Link', 'wp-ai-bridge' ),
-				'description'         => __( 'Creates a one-use, current-user WordPress browser upload or download link. Uploads stage private bytes only; downloads use an exact verified private lease. The link never contains OAuth credentials.', 'wp-ai-bridge' ),
+				'label'               => 'Create Temporary Browser File Link',
+				'description'         => 'Issue a one-use browser file link for the same signed-in WordPress user to confirm. Upload requires purpose, optionally expected_bytes/expected_sha256; private staging only. Download requires a verified transfer_id, optionally filename. Do not mix direction-specific fields. Share returned url, retain handoff_id, then inspect file-handoff-status. No OAuth credentials in the link.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -75,8 +75,8 @@ final class Browser_Handoff_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/file-handoff-status',
 			array(
-				'label'               => __( 'Read Browser File Handoff Status', 'wp-ai-bridge' ),
-				'description'         => __( 'Reports the exact browser handoff state and private transfer identity to its current authenticated issuing principal and client. A dispatched download is not confirmation of browser receipt.', 'wp-ai-bridge' ),
+				'label'               => 'Read Browser File Handoff Status',
+				'description'         => 'Inspect a browser handoff by handoff_id with the same issuing principal/client, including pending or recovered effects. For verified upload, use transfer_id with the matching purpose operation; staging is not publication or execution. Inspect before retrying; download_dispatched does not confirm browser receipt.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $schema,
 				'output_schema'       => array( 'type' => 'object' ),
@@ -88,8 +88,8 @@ final class Browser_Handoff_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/file-handoff-cancel',
 			array(
-				'label'               => __( 'Revoke Browser File Handoff', 'wp-ai-bridge' ),
-				'description'         => __( 'Revokes an exact browser handoff without deleting its private transfer or undoing an already dispatched download.', 'wp-ai-bridge' ),
+				'label'               => 'Revoke Browser File Handoff',
+				'description'         => 'Revoke the browser link by handoff_id, not the underlying private transfer. Preserves verified upload receipts and already dispatched download effects; inspect file-handoff-status for outcome.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $schema,
 				'output_schema'       => array( 'type' => 'object' ),

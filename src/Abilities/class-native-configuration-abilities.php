@@ -34,8 +34,8 @@ final class Native_Configuration_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/native-configuration',
 			array(
-				'label'               => __( 'Native Theme and Transient Configuration', 'wp-ai-bridge' ),
-				'description'         => __( 'Reads or changes exact current-theme modifications and native site or site-wide transients with separately delegated authority and recoverable one-dispatch receipts. Native reads may expire storage; false does not prove absence.', 'wp-ai-bridge' ),
+				'label'               => 'Native Theme and Transient Configuration',
+				'description'         => 'Reads or changes exact current-theme modifications and native site or site-wide transients with separately delegated authority and recoverable one-dispatch receipts. Native reads may expire storage; false does not prove absence.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => self::schema(),
 				'output_schema'       => self::output_schema(),

@@ -47,8 +47,8 @@ final class Ability_Catalog_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/abilities-read',
 			array(
-				'label'               => __( 'Read Ability Contracts', 'wp-ai-bridge' ),
-				'description'         => __( 'Lists public native Ability contracts with pagination or reads one exact contract. Discovery does not execute operations or establish target permissions.', 'wp-ai-bridge' ),
+				'label'               => 'Read Ability Contracts',
+				'description'         => 'Find public Core, Bridge and installed-provider Abilities with action=list, namespace/search and pagination. Use action=get with the exact name for input/output schemas before execution. Discovery does not execute operations or establish permission.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->input_schema(),
 				'output_schema'       => $this->output_schema(),

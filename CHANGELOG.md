@@ -2,6 +2,16 @@
 
 All notable public changes are documented here.
 
+## 0.8.0
+
+- Add native Additional CSS read/replace/reset, Site Editor template and part inventory/customization/reset, and Global Styles read/update/reset with explicit state preconditions and native readback.
+- Read registered block patterns and manage site-owned pattern sync state; duplicate eligible native content as an independent draft with stable create recovery and without copying provider identities.
+- Discover supported WordPress object-cache capabilities and invalidate exact scopes; full cache flush remains explicitly authorized and separate from provider-specific page, asset, host or CDN caches.
+- Add one-use, current-user browser upload/download handoff over existing private transfers, with durable receipt recovery, expiry and revocation. Browser delivery is not a promise of model-native attachment ingestion.
+- Clarify AI tool selection, conditional inputs, continuation identities, full-section replacement and retry workflows; distinguish native CSS filter readback mismatch in both result and activity.
+- Keep all Bridge-owned Ability labels/descriptions in canonical English across locales, remove metadata-only translation entries, and clarify overlapping filesystem, metadata, content and transfer workflows without changing human localization or external provider contracts.
+- Qualify official MCP Adapter 0.7.2 while retaining supported older lanes, and pin the published v0.7.4 upgrade predecessor. All changes retain existing permission and provider boundaries (#225, #214).
+
 ## 0.7.4
 
 - When the native WordPress Core updater cannot download the canonical Bridge GitHub Release ZIP, retry **only that plugin** through GitHub's official stable-release REST asset endpoint after validating the exact tag, package identity, byte count and SHA-256. Preserve Core's normal replacement/activation flow, original HTTP failure diagnostics, safe streamed HTTPS and temporary-file cleanup; never affect other plugin packages (#186, PR #223).

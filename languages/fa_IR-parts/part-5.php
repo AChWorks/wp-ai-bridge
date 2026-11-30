@@ -1,11 +1,7 @@
 <?php
 return array(
-	'Resume Workspace' => 'بازیابی فضای کاری',
-	'Returns a compact project orientation packet with active tasks and a document index, without dumping Workspace history.' => 'یک بستهٔ فشرده برای بازیابی زمینهٔ پروژه، شامل وظایف فعال و نمایهٔ اسناد، بدون تخلیهٔ تاریخچهٔ فضای کاری برمی‌گرداند.',
 	'Workspace Document' => 'سند فضای کاری',
-	'Lists, reads, creates, updates, or archives durable Markdown-oriented Workspace documents with stale-write protection.' => 'اسناد ماندگار و مبتنی بر Markdown فضای کاری را با محافظت در برابر نوشتن بر پایهٔ وضعیت قدیمی فهرست، خواندن، ایجاد، به‌روزرسانی یا بایگانی می‌کند.',
 	'Workspace Task' => 'وظیفهٔ فضای کاری',
-	'Lists, reads, creates, updates, transitions, or archives lightweight Workspace tasks with independent progress, review, and delivery state.' => 'وظایف سبک فضای کاری را با وضعیت‌های مستقل پیشرفت، بازبینی و تحویل فهرست، خواندن، ایجاد، به‌روزرسانی، تغییر وضعیت یا بایگانی می‌کند.',
 	'The requested Workspace document action is not supported.' => 'عملیات درخواستی برای سند فضای کاری پشتیبانی نمی‌شود.',
 	'The requested Workspace task action is not supported.' => 'عملیات درخواستی برای وظیفهٔ فضای کاری پشتیبانی نمی‌شود.',
 	'Documents' => 'اسناد',

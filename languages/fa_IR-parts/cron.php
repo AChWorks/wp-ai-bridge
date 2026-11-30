@@ -5,7 +5,6 @@
  * @package WP_AI_Bridge
  */
 return array(
-	'Manage exact authorized WordPress Cron events; targeted run-now requires a separately approved installed-provider runner, durable replay fence and verified effect.' => 'مدیریت دقیق رویدادهای مجاز وردپرس؛ اجرای فوری فقط با اجراکننده تأییدشده ارائه\u200cدهنده، جلوگیری پایدار از اجرای دوباره و اثر تأییدشده مجاز است.',
 	'Multiple targeted-run providers resolve to the same native Cron event; disable conflicting aliases before execution.' => 'چند پروفایل اجرای فوری به یک رویداد بومی Cron اشاره دارند؛ پیش از اجرا پروفایل‌های تکراری و ناسازگار را غیرفعال کنید.',
 	'This installed provider has not enabled a verified targeted Cron runner.' => 'ارائه\u200cدهنده نصب\u200cشده اجراکننده تأییدشده برای اجرای فوری این رویداد را فعال نکرده است.',
 	'Immediate Cron execution also requires Code & Extensions and the provider-specific administrator consent.' => 'اجرای فوری Cron علاوه بر مجوز افزونه\u200cها و کد، به تأیید ویژه مدیر برای این ارائه\u200cدهنده نیاز دارد.',
@@ -15,8 +14,6 @@ return array(
 	'Immediate Cron execution requires a current authenticated administrator.' => 'اجرای فوری Cron به مدیر احراز هویت\u200cشده فعلی نیاز دارد.',
 	'The finite Cron execution receipt capacity is exhausted; reconcile retained run receipts before enabling more executions.' => 'ظرفیت محدود رسیدهای اجرای Cron پر شده است؛ پیش از اجرای جدید رسیدهای ذخیره\u200cشده را بررسی و تعیین\u200cتکلیف کنید.',
 	'Targeted Cron execution may already have happened. Its event is reserved; inspect the provider receipt before retrying.' => 'ممکن است اجرای فوری Cron قبلاً رخ داده باشد. این رویداد رزرو شده است؛ پیش از تلاش دوباره رسید ارائه\u200cدهنده را بررسی کنید.',
-	'Inspect Scheduled WordPress Events'               => 'بررسی رویدادهای زمان‌بندی‌شدهٔ وردپرس',
-	'Reads bounded WP-Cron event metadata with opaque identities, verified inventory pagination and no callback arguments or execution.' => 'فرادادهٔ محدود رویدادهای WP-Cron را با شناسه‌های غیرقابل‌حدس و صفحه‌بندی قابل بررسی، بدون نمایش آرگومان‌ها یا اجرای رویدادها می‌خواند.',
 	'Site Configuration and WordPress administrator permissions are required.' => 'گروه دسترسی پیکربندی سایت و مجوز مدیریت وردپرس لازم است.',
 	'Invalid Cron inventory selector.'                 => 'انتخاب‌گر فهرست Cron نامعتبر است.',
 	'Invalid Cron event identity.'                     => 'شناسهٔ رویداد Cron نامعتبر است.',
@@ -28,7 +25,6 @@ return array(
 	'Native Cron event name is not valid UTF-8.'       => 'نام رویداد بومی Cron دارای UTF-8 معتبر نیست.',
 	'The selected Cron event no longer exists.'        => 'رویداد Cron انتخاب‌شده دیگر وجود ندارد.',
 	'The Cron inventory changed. Restart pagination from offset zero.' => 'فهرست Cron تغییر کرده است. صفحه‌بندی را از Offset صفر دوباره شروع کنید.',
-	'Manage Authorized WordPress Cron Events' => 'مدیریت رویدادهای مجاز زمان‌بندی‌شده وردپرس',
 	'Schedules, reschedules or cancels only provider-opted-in exact WordPress Cron events. Arguments are never supplied by a remote client. Targeted execution is not available without a safe provider runner.' => 'فقط رویدادهای معین WP-Cron را با اجازه صریح ارائه‌دهنده زمان‌بندی، تغییر یا لغو می‌کند؛ کلاینت خارجی آرگومان دلخواه نمی‌فرستد و اجرای فوری بدون اجراکننده ایمن ارائه‌دهنده مجاز نیست.',
 	'Site Configuration and native administrator authority are required for Cron changes.' => 'تغییر رویدادهای Cron به دسترسی پیکربندی سایت و مجوز مدیریت بومی وردپرس نیاز دارد.',
 	'The provider has not authorized this Cron operation profile.' => 'ارائه‌دهنده این عملیات یا پروفایل Cron را مجاز نکرده است.',

@@ -36,8 +36,8 @@ final class Registered_REST_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/rest-routes-read',
 			array(
-				'label'               => __( 'Read Registered REST Routes', 'wp-ai-bridge' ),
-				'description'         => __( 'Discovers registered WordPress REST route names and bounded public index contracts. Does not run routes or determine execution permission.', 'wp-ai-bridge' ),
+				'label'               => 'Read Registered REST Routes',
+				'description'         => 'Discovers registered WordPress REST route names and bounded public index contracts. Does not run routes or determine execution permission.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->input_schema(),
 				'output_schema'       => $this->output_schema(),

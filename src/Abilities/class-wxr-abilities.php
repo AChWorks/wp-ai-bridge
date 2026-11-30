@@ -37,8 +37,8 @@ final class WXR_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/wxr-export-discover',
 			array(
-				'label'               => __( 'Discover WordPress WXR Exports', 'wp-ai-bridge' ),
-				'description'         => __( 'Lists WordPress-native exportable content types and exact supported filters; this read-only operation does not create or deliver a WXR file.', 'wp-ai-bridge' ),
+				'label'               => 'Discover WordPress WXR Exports',
+				'description'         => 'Lists WordPress-native exportable content types and exact supported filters; this read-only operation does not create or deliver a WXR file.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -109,8 +109,8 @@ final class WXR_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/wxr-export-create',
 			array(
-				'label'               => __( 'Create Private WordPress WXR Export', 'wp-ai-bridge' ),
-				'description'         => __( 'Produces a Core WXR export as an authenticated private transfer; read and verify byte windows using private-transfer, then cancel the lease.', 'wp-ai-bridge' ),
+				'label'               => 'Create Private WordPress WXR Export',
+				'description'         => 'Produces a Core WXR export as an authenticated private transfer; read and verify byte windows using private-transfer, then cancel the lease.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',
@@ -157,8 +157,8 @@ final class WXR_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/wxr-import-preview',
 			array(
-				'label'               => __( 'Preview Verified Private WXR Import', 'wp-ai-bridge' ),
-				'description'         => __( 'Read-only structural inspection of an exact verified authenticated WXR lease; no content is imported or modified.', 'wp-ai-bridge' ),
+				'label'               => 'Preview Verified Private WXR Import',
+				'description'         => 'Read-only structural inspection of an exact verified authenticated WXR lease; no content is imported or modified.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => array(
 					'type'                 => 'object',

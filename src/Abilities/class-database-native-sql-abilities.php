@@ -32,8 +32,8 @@ final class Database_Native_SQL_Abilities {
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/database-native-sql',
 			array(
-				'label'               => __( 'Execute Native Database Account SQL', 'wp-ai-bridge' ),
-				'description'         => __( 'Server-enabled native-account SQL, NOT installation-confined. All Database grants, Schema and Native SQL consent plus explicit account-scope acknowledgement are required. Native privileges can reach other schemas, server files, routines and Bridge control storage. Prepare a one-use token, execute one prepared native statement, and read exact private result windows. Recovery is conditional when SQL changes its control store; never blindly resend.', 'wp-ai-bridge' ),
+				'label'               => 'Execute Native Database Account SQL',
+				'description'         => 'Server-enabled native-account SQL, NOT installation-confined. All Database grants, Schema and Native SQL consent plus explicit account-scope acknowledgement are required. Native privileges can reach other schemas, server files, routines and Bridge control storage. Prepare a one-use token, execute one prepared native statement, and read exact private result windows. Recovery is conditional when SQL changes its control store; never blindly resend.',
 				'category'            => Registrar::CATEGORY,
 				'input_schema'        => $this->schema(),
 				'output_schema'       => array( 'type' => 'object' ),
