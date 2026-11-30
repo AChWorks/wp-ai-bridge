@@ -34,7 +34,7 @@ final class Site_Design_Abilities {
 
 	/** @return array<int,object> Actual registered abilities. */
 	public function register() {
-		$window            = array(
+		$window     = array(
 			'offset'          => array(
 				'type'    => 'integer',
 				'minimum' => 0,
@@ -44,14 +44,14 @@ final class Site_Design_Abilities {
 				'pattern' => '^[0-9a-f]{64}$',
 			),
 		);
-		$page              = array(
+		$page       = array(
 			'after_id' => array( 'type' => 'string' ),
 			'limit'    => array(
 				'type'    => 'integer',
 				'minimum' => 1,
 			),
 		);
-		$registered        = array();
+		$registered = array();
 
 		$registered[] = wp_register_ability(
 			'wp-ai-bridge/design-templates-read',
@@ -90,7 +90,7 @@ final class Site_Design_Abilities {
 			)
 		);
 
-		$registered[] = wp_register_ability(
+		$registered[]      = wp_register_ability(
 			'wp-ai-bridge/global-styles-read',
 			array(
 				'label'               => __( 'Read Native Global Styles', 'wp-ai-bridge' ),
