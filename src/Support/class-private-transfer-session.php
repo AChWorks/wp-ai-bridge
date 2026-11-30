@@ -319,9 +319,9 @@ final class Private_Transfer_Session {
 			}
 
 			// Browser claims already committed an exclusive server-generated ID.
-			$id        = $browser ? $browser['transfer_id'] : bin2hex( random_bytes( 32 ) );
-			$now       = time();
-			$expires   = $now + min( $ttl_seconds, PHP_INT_MAX - $now );
+			$id      = $browser ? $browser['transfer_id'] : bin2hex( random_bytes( 32 ) );
+			$now     = time();
+			$expires = $now + min( $ttl_seconds, PHP_INT_MAX - $now );
 			if ( $browser && ( $this->browser_record() !== $browser || $expires > $browser['retain_until'] ) ) {
 				return $this->denied();
 			}

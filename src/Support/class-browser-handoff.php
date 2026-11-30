@@ -188,7 +188,7 @@ final class Browser_Handoff {
 				}
 				// Commit the server-generated lease identity before any allocation.
 				// A failed/uncertain claim never enters the byte store.
-				$record['state']        = 'claimed';
+				$record['state'] = 'claimed';
 				// Allocation may start any time before link expiry. Retain the
 				// identity through that entire possible lease lifetime.
 				$ttl                    = $lease_ttl ?? ( new Transfer_Settings() )->bytes()['ttl'];
