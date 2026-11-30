@@ -49,6 +49,14 @@ final class OAuth_Server {
 	/** Authenticated MCP request identity; never derived from an Ability parameter. */
 	private static $authenticated_mcp_client_id = '';
 
+	/** @var array|false Request-local non-bearer source identity for human handoffs. */
+	private static $authenticated_access_reference = false;
+
+	/** @return array|false Only after successful authentication of the current MCP request. */
+	public static function authenticated_access_reference() {
+		return self::$authenticated_access_reference;
+	}
+
 	/** @return string Exact authenticated MCP client ID, or empty outside OAuth/MCP. */
 	public static function authenticated_mcp_client_id() {
 		return self::$authenticated_mcp_client_id;
@@ -230,8 +238,9 @@ final class OAuth_Server {
 	 * @return bool Whether transport access is authorized.
 	 */
 	public function authenticate_mcp_request( $request ) {
-		self::$authenticated_mcp_client_id = '';
-		$this->auth_state                  = 'missing';
+		self::$authenticated_mcp_client_id    = '';
+		self::$authenticated_access_reference = false;
+		$this->auth_state                     = 'missing';
 		if ( ! $this->is_https_ready() || ! $request instanceof \WP_REST_Request ) {
 			$this->auth_state = 'invalid';
 			return false;
@@ -275,8 +284,9 @@ final class OAuth_Server {
 			return false;
 		}
 		wp_set_current_user( (int) $claims['user_id'] );
-		self::$authenticated_mcp_client_id = $client_id;
-		$this->auth_state                  = 'authenticated';
+		self::$authenticated_mcp_client_id    = $client_id;
+		self::$authenticated_access_reference = $this->store->access_reference( $matches[1] );
+		$this->auth_state                     = 'authenticated';
 		return true;
 	}
 

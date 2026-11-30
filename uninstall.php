@@ -31,6 +31,7 @@ function wp_ai_bridge_uninstall_site_options() {
 	delete_option( 'wp_ai_bridge_administration_configuration' );
 	delete_option( 'wp_ai_bridge_payload_limits' );
 	delete_option( 'wp_ai_bridge_transfer_limits' );
+	delete_option( 'wpai_browser_handoffs' );
 	delete_option( 'wp_ai_bridge_recent_actions' );
 	delete_option( 'wp_ai_bridge_oauth_instance' );
 	delete_option( 'wp_ai_bridge_oauth_clients' );

@@ -407,7 +407,15 @@ $boundary_pins = array(
 			'Extension_Install_Lock::acquire_filesystem_lock|chmod($path,0644)' => 1,
 			'Extension_Install_Lock::acquire_filesystem_lock|fopen($path,\'r\')' => 1,
 		),
+		'src/Admin/class-browser-handoff-page.php' => array(
+			'Browser_Handoff_Page::download|fopen(\'php://output\',\'wb\')' => 1,
+			'Browser_Handoff_Page::download|stream_copy_to_stream($stream,$out)' => 1,
+		),
 		'src/Support/class-private-transfer-session.php'   => array(
+			'Private_Transfer_Session::stage_browser_upload|fopen($path,\'rb\')' => 1,
+			'Private_Transfer_Session::stage_browser_upload|fopen($destination,\'r+b\')' => 1,
+			'Private_Transfer_Session::stage_browser_upload|stream_copy_to_stream($source,$output,$bytes)' => 1,
+			'Private_Transfer_Session::with_browser_download|fopen($path,\'rb\')' => 1,
 			'Private_Transfer_Session::begin|fopen($data,\'x+b\')' => 1,
 			'Private_Transfer_Session::begin|fopen($manifest,\'x+b\')' => 1,
 			'Private_Transfer_Session::append_verified_frame|fopen($path,\'r+b\')' => 1,

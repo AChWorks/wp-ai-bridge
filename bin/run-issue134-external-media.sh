@@ -95,5 +95,5 @@ if [[ "$(wc -c < "$token_file")" -lt 20 ]]; then
     exit 1
 fi
 
-python3 tests/integration/issue134-external-mcp-media.py "$port" "$token_file"
+WPAI225_DISPOSABLE_BROWSER_PASSWORD=disposable-only-bridge-media python3 tests/integration/issue134-external-mcp-media.py "$port" "$token_file"
 echo 'PASS: Issue #134 direct, external HTTPS/OAuth/MCP two-way Media bytes and native WordPress claims.'

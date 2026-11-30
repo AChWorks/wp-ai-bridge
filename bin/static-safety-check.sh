@@ -43,9 +43,9 @@ fi
 # allowing a new generic filesystem adapter across Bridge Abilities.
 private_stage='src/Support/class-private-transfer-session.php'
 if [[ ! -f "$private_stage" ||
-      "$(grep -cF '@fopen(' "$private_stage" || true)" != "21" ||
+      "$(grep -cF '@fopen(' "$private_stage" || true)" != "24" ||
       "$(grep -cF 'fwrite(' "$private_stage" || true)" != "5" ||
-      "$(grep -cF 'stream_copy_to_stream(' "$private_stage" || true)" != "1" ||
+      "$(grep -cF 'stream_copy_to_stream(' "$private_stage" || true)" != "2" ||
       "$(grep -cF '@mkdir(' "$private_stage" || true)" != "1" ||
       "$(grep -cF 'flock(' "$private_stage" || true)" != "7" ||
       "$(grep -cF 'ftruncate(' "$private_stage" || true)" != "1" ||
@@ -55,6 +55,15 @@ if [[ ! -f "$private_stage" ||
 fi
 if grep -nE '(^|[^[:alnum:]_])(shell_exec|exec|system|passthru|proc_open|popen|eval|file_put_contents|unlink|copy|rmdir|curl_exec|curl_init|wp_remote_get|wp_remote_post|wp_remote_request)[[:space:]]*\(' "$private_stage"; then
     echo "ERROR: private transfer staging grew forbidden execution/network/filesystem primitives." >&2
+    exit 1
+fi
+# #225 adds only the actual PHP upload temp inode, the fixed private lease
+# ingress/egress opens, and the HTTP response stream. Keep exact modes.
+if [[ "$(grep -cF "fopen( \$path, 'rb' )" "$private_stage" || true)" -lt "1" ||
+      "$(grep -cF 'is_uploaded_file( $path )' "$private_stage" || true)" != "1" ||
+      "$(grep -cF "fopen( 'php://output', 'wb' )" src/Admin/class-browser-handoff-page.php || true)" != "1" ||
+      "$(grep -cF 'fopen(' src/Admin/class-browser-handoff-page.php || true)" != "1" ]]; then
+    echo "ERROR: browser transfer exceeded its exact native upload/private lease/response boundary." >&2
     exit 1
 fi
 # Issue #147 adds exactly one Source Editing lease consumer using the same
@@ -572,7 +581,16 @@ if grep -nE '\$wpdb->[A-Za-z_][A-Za-z0-9_]*' "$native_options_reader" |
     echo "ERROR: native options reader grew unapproved database primitives." >&2
     exit 1
 fi
-unexpected_db_files="$(grep -R -lF '$wpdb' src --include='*.php' | grep -vFx "$metadata_store" | grep -vFx "$term_metadata_store" | grep -vFx "$user_comment_metadata_store" | grep -vFx "$oauth_store" | grep -vFx "$install_lock" | grep -vFx "$create_claim_store" | grep -vFx "$cron_run_store" | grep -vFx "$admission_lock" | grep -vFx "$native_content_cas" | grep -vFx "$workspace_scan" | grep -vFx "$database_reader" | grep -vFx "$database_connection" | grep -vFx "$native_options_reader" | grep -vFx "$native_options_writer" | grep -vFx "$native_options_journal" | grep -vFx "$native_scheduler" || true)"
+# Exact authoritative read of the fixed one-use browser handoff option.
+handoff_store='src/Support/class-browser-handoff.php'
+if [[ "$(grep -cF 'SELECT option_value FROM {$wpdb->options} WHERE option_name = %s' "$handoff_store" || true)" != "1" ||
+      "$(grep -cF '$wpdb->get_var(' "$handoff_store" || true)" != "1" ||
+      "$(grep -cF '$wpdb->prepare(' "$handoff_store" || true)" != "1" ]] ||
+   grep -nE '\$wpdb->[A-Za-z_][A-Za-z0-9_]*' "$handoff_store" | grep -vE '\$wpdb->(options|get_var|prepare|last_error)([^A-Za-z0-9_]|$)'; then
+    echo "ERROR: browser grant storage exceeded its fixed authoritative option read." >&2
+    exit 1
+fi
+unexpected_db_files="$(grep -R -lF '$wpdb' src --include='*.php' | grep -vFx "$metadata_store" | grep -vFx "$term_metadata_store" | grep -vFx "$user_comment_metadata_store" | grep -vFx "$oauth_store" | grep -vFx "$install_lock" | grep -vFx "$create_claim_store" | grep -vFx "$cron_run_store" | grep -vFx "$admission_lock" | grep -vFx "$native_content_cas" | grep -vFx "$workspace_scan" | grep -vFx "$database_reader" | grep -vFx "$database_connection" | grep -vFx "$native_options_reader" | grep -vFx "$native_options_writer" | grep -vFx "$native_options_journal" | grep -vFx "$native_scheduler" | grep -vFx "$handoff_store" || true)"
 if [[ -n "$unexpected_db_files" ]]; then
     printf '%s\n' "$unexpected_db_files"
     echo "ERROR: direct database access found outside the bounded stores." >&2
@@ -602,7 +620,7 @@ if grep -nE '\$wpdb->[A-Za-z_][A-Za-z0-9_]*' "$native_content_cas" |
 fi
 
 # The finite create-claim / Workspace capacity admission coordinator is
-# confined to four literal scopes (including Cron) and four native MySQL lock reads.
+# confined to six literal scopes (including Cron, design and handoff) and four native MySQL lock reads.
 # No caller-selected SQL, lock names, or general database access is permitted.
 if [[ ! -f "$admission_lock" ||
       "$(grep -cF '$wpdb->get_var(' "$admission_lock" || true)" != "4" ||
@@ -611,8 +629,8 @@ if [[ ! -f "$admission_lock" ||
       "$(grep -cF 'SELECT IS_USED_LOCK(%s)' "$admission_lock" || true)" != "1" ||
       "$(grep -cF 'SELECT CONNECTION_ID()' "$admission_lock" || true)" != "1" ||
       "$(grep -cF 'SELECT RELEASE_LOCK(%s)' "$admission_lock" || true)" != "1" ||
-      "$(grep -cF "array( 'claims', 'documents', 'tasks', 'cron' )" "$admission_lock" || true)" != "1" ]]; then
-    echo "ERROR: bounded claim/Workspace/Cron admission expanded beyond fixed named-lock coordination." >&2
+      "$(grep -cF "array( 'claims', 'documents', 'tasks', 'cron', 'design', 'handoff' )" "$admission_lock" || true)" != "1" ]]; then
+    echo "ERROR: bounded native admission expanded beyond fixed named-lock coordination." >&2
     exit 1
 fi
 

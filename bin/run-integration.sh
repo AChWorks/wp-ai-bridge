@@ -137,6 +137,13 @@ for test in \
     issue6-direct-oauth-smoke.php \
     issue6-direct-oauth-negative-smoke.php \
     issue6-direct-mcp-tools-smoke.php \
+    issue225-cache-smoke.php \
+    issue225-patterns-smoke.php \
+    issue225-additional-css-smoke.php \
+    issue225-site-design-smoke.php \
+    issue225-native-design-write-smoke.php \
+    issue225-duplicate-smoke.php \
+    issue225-handoff-auth-smoke.php \
     issue6-i18n-smoke.php \
     issue134-payload-settings-smoke.php \
     issue134-direct-mcp-bytes-smoke.php \
@@ -177,6 +184,15 @@ do
         "${compose[@]}" exec -T wordpress rm -f /var/www/html/wp-content/mu-plugins/wpai-issue44-native-provider.php
     fi
 done
+
+# Modern request-only wire support is native to these official Adapter versions.
+# All earlier lanes retain the existing legacy MCP tests above.
+case "${MCP_ADAPTER_EXPECTED_VERSION:-}" in
+    0.7.1|0.7.2)
+        echo '== Issue #225 modern and legacy native MCP parity =='
+        "${wp[@]}" eval-file wp-content/plugins/wp-ai-bridge/tests/integration/issue225-modern-mcp-smoke.php --user=1 --allow-root
+        ;;
+esac
 
 # Run the official WordPress Importer semantic roundtrip in one representative
 # isolated lane. The importer is a separate native plugin, not a Bridge-owned
