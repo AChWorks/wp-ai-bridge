@@ -78,7 +78,7 @@ $id    = 0;
 $original_theme = get_stylesheet();
 $theme = 'wpai225-wire-' . wp_generate_uuid4();
 $root = get_theme_root() . '/' . $theme;
-$old_handoffs = get_option( Browser_Handoff::OPTION, false );
+$handoffs = array();
 $leases = array();
 try {
 	wpai134_review_require( mkdir( $root ) && mkdir( $root . '/templates' ), 'Wire fixture theme creation failed.' );
@@ -188,6 +188,7 @@ try {
 	// Use modern MCP for actual issue, claim/lease recovery, status and cancel.
 	$handoff = $call( 'modern', 'file-handoff-create', array( 'direction' => 'upload', 'purpose' => 'media', 'expected_bytes' => 0 ) );
 	wpai134_review_require( 'ready' === $handoff['state'] && false === strpos( $handoff['url'], $token ), 'Modern browser issue did not produce safe link.' );
+	$handoffs[] = $handoff['handoff_id'];
 	$permissions = new Permissions( new Settings() );
 	$browser = new Browser_Handoff( $permissions );
 	$claim = $browser->claim( $handoff['handoff_id'], 'wire.bin' );
@@ -233,6 +234,6 @@ try {
 	foreach ( array( '/templates/index.html', '/style.css', '/theme.json' ) as $file ) { if ( is_file( $root . $file ) ) { unlink( $root . $file ); } }
 	foreach ( array( '/templates', '' ) as $dir ) { if ( is_dir( $root . $dir ) ) { rmdir( $root . $dir ); } }
 	wp_clean_themes_cache( false );
-	if ( false === $old_handoffs ) { delete_option( Browser_Handoff::OPTION ); } else { update_option( Browser_Handoff::OPTION, $old_handoffs, false ); }
+	wpai225_review_cleanup_handoffs( $handoffs );
 	update_option( Settings::OPTION_NAME, $before, false );
 }

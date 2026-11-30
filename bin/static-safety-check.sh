@@ -581,13 +581,25 @@ if grep -nE '\$wpdb->[A-Za-z_][A-Za-z0-9_]*' "$native_options_reader" |
     echo "ERROR: native options reader grew unapproved database primitives." >&2
     exit 1
 fi
-# Exact authoritative read of the fixed one-use browser handoff option.
-handoff_store='src/Support/class-browser-handoff.php'
-if [[ "$(grep -cF 'SELECT option_value FROM {$wpdb->options} WHERE option_name = %s' "$handoff_store" || true)" != "1" ||
+# Exact native option rows: one primary-key/suffix read, indexed active
+# count and expiry pages, unique insert, exact compare-and-swap and bounded
+# expiry-only rename/delete. No aggregate historical collection or caller SQL.
+handoff_store='src/Support/class-browser-handoff-store.php'
+if [[ ! -f "$handoff_store" ||
+      "$(grep -cF 'SELECT option_name, CASE WHEN OCTET_LENGTH(option_value) <= %d THEN option_value ELSE NULL END AS option_value FROM {$wpdb->options} WHERE option_id = %d AND option_name LIKE %s' "$handoff_store" || true)" != "1" ||
+      "$(grep -cF 'SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name >= %s AND option_name < %s' "$handoff_store" || true)" != "1" ||
+      "$(grep -cF 'SELECT option_id, option_name FROM {$wpdb->options} WHERE option_name >= %s AND option_name < %s ORDER BY option_name LIMIT %d' "$handoff_store" || true)" != "1" ||
+      "$(grep -cF 'UPDATE {$wpdb->options} SET option_name = %s, option_value = %s WHERE option_id = %d AND option_name = %s AND BINARY option_value = %s' "$handoff_store" || true)" != "1" ||
+      "$(grep -cF '$wpdb->get_row(' "$handoff_store" || true)" != "1" ||
       "$(grep -cF '$wpdb->get_var(' "$handoff_store" || true)" != "1" ||
-      "$(grep -cF '$wpdb->prepare(' "$handoff_store" || true)" != "1" ]] ||
-   grep -nE '\$wpdb->[A-Za-z_][A-Za-z0-9_]*' "$handoff_store" | grep -vE '\$wpdb->(options|get_var|prepare|last_error)([^A-Za-z0-9_]|$)'; then
-    echo "ERROR: browser grant storage exceeded its fixed authoritative option read." >&2
+      "$(grep -cF '$wpdb->get_results(' "$handoff_store" || true)" != "1" ||
+      "$(grep -cF '$wpdb->insert(' "$handoff_store" || true)" != "1" ||
+      "$(grep -cF '$wpdb->query(' "$handoff_store" || true)" != "1" ||
+      "$(grep -cF '$wpdb->update(' "$handoff_store" || true)" != "1" ||
+      "$(grep -cF '$wpdb->delete(' "$handoff_store" || true)" != "1" ||
+      "$(grep -cF '$wpdb->prepare(' "$handoff_store" || true)" != "4" ]] ||
+   grep -nE '\$wpdb->[A-Za-z_][A-Za-z0-9_]*' "$handoff_store" | grep -vE '\$wpdb->(options|get_row|get_var|get_results|insert|insert_id|query|update|delete|prepare|esc_like|last_error)([^A-Za-z0-9_]|$)'; then
+    echo "ERROR: browser handoff storage exceeded its exact native row and bounded expiry inventory." >&2
     exit 1
 fi
 unexpected_db_files="$(grep -R -lF '$wpdb' src --include='*.php' | grep -vFx "$metadata_store" | grep -vFx "$term_metadata_store" | grep -vFx "$user_comment_metadata_store" | grep -vFx "$oauth_store" | grep -vFx "$install_lock" | grep -vFx "$create_claim_store" | grep -vFx "$cron_run_store" | grep -vFx "$admission_lock" | grep -vFx "$native_content_cas" | grep -vFx "$workspace_scan" | grep -vFx "$database_reader" | grep -vFx "$database_connection" | grep -vFx "$native_options_reader" | grep -vFx "$native_options_writer" | grep -vFx "$native_options_journal" | grep -vFx "$native_scheduler" | grep -vFx "$handoff_store" || true)"

@@ -139,3 +139,16 @@ function wpai134_review_stage( $token, $session, $purpose, $bytes ) {
 	wpai134_review_require( true === ( $verified['result']['structuredContent']['success'] ?? false ), 'Fixture transfer verify failed.' );
 	return $id;
 }
+
+/** Remove only the exact #225 fixture-owned native handoff rows. */
+function wpai225_review_cleanup_handoffs( array $ids ) {
+	global $wpdb;
+	foreach ( array_unique( $ids ) as $id ) {
+		$row = \WP_AI_Bridge\Support\Browser_Handoff_Store::read( $id );
+		if ( is_array( $row ) ) {
+			$wpdb->delete( $wpdb->options, array( 'option_id' => $row['row_id'], 'option_name' => $row['name'] ), array( '%d', '%s' ) );
+			wp_cache_delete( $row['name'], 'options' );
+		}
+	}
+	wp_cache_delete( 'notoptions', 'options' );
+}

@@ -18,7 +18,6 @@ use WP_Error;
  * through the existing native admission coordinator.
  */
 final class Browser_Handoff {
-	const OPTION = 'wpai_browser_handoffs';
 	const ACTION = 'wpai_file_handoff';
 
 	/** @var Permissions */
@@ -48,7 +47,6 @@ final class Browser_Handoff {
 		$direction = $input['direction'] ?? '';
 		$policy    = ( new Transfer_Settings() )->bytes();
 		$record    = array(
-			'id'               => bin2hex( random_bytes( 32 ) ),
 			'blog'             => (int) get_current_blog_id(),
 			'network'          => (int) get_current_network_id(),
 			'user'             => (int) get_current_user_id(),
@@ -109,25 +107,23 @@ final class Browser_Handoff {
 		if ( ! $this->current( $record ) ) {
 			return $this->denied();
 		}
-		return $this->mutate(
-			function ( &$records ) use ( $record, $policy ) {
-				$active = 0;
-				foreach ( $records as $id => $entry ) {
-					if ( (int) ( $entry['retain_until'] ?? $entry['expires_at'] ?? 0 ) <= time() ) {
-						unset( $records[ $id ] );
-					} elseif ( in_array( $entry['state'], array( 'ready', 'claimed' ), true ) && empty( $entry['revoked'] ) && $entry['expires_at'] > time() ) {
-						++$active;
-					}
+		return $this->with_admission(
+			function ( $ready ) use ( $record, $policy ) {
+				if ( ! Browser_Handoff_Store::reap( $ready ) ) {
+					return $this->unknown();
 				}
-				// Retained outcome receipts are not concurrent interactions.
+				$active = Browser_Handoff_Store::active_count();
+				if ( is_wp_error( $active ) ) {
+					return $active;
+				}
 				if ( $active >= $policy['sessions'] ) {
 					return new WP_Error( 'handoff_capacity', __( 'The configured temporary handoff session capacity is reached. Cancel unneeded links or wait for expiry.', 'wp-ai-bridge' ) );
 				}
-				if ( isset( $records[ $record['id'] ] ) || ! $this->current( $record ) ) {
+				if ( ! $ready() || ! $this->current( $record ) ) {
 					return $this->denied();
 				}
-				$records[ $record['id'] ] = $record;
-				return $this->present( $record, true );
+				$issued = Browser_Handoff_Store::insert( $record, $ready );
+				return is_wp_error( $issued ) ? $issued : $this->present( $issued, true );
 			}
 		);
 	}
@@ -156,8 +152,8 @@ final class Browser_Handoff {
 	/** @param string $id Opaque grant identifier. @return array|WP_Error */
 	public function cancel( $id ) {
 		return $this->mutate(
-			function ( &$records ) use ( $id ) {
-				$record = $this->valid_id( $id ) ? ( $records[ $id ] ?? false ) : false;
+			$id,
+			function ( &$record ) {
 				if ( ! $this->mcp_owner( $record ) ) {
 						return $this->denied();
 				}
@@ -166,7 +162,6 @@ final class Browser_Handoff {
 				if ( 'ready' === $record['state'] ) {
 					$record['state'] = 'cancelled';
 				}
-				$records[ $id ] = $record;
 				return $this->present( $record, false );
 			}
 		);
@@ -181,8 +176,8 @@ final class Browser_Handoff {
 	/** @param string $id Opaque grant identifier. @param string $filename Native upload filename. @param int|null $lease_ttl Exact upload policy snapshot. @return array|WP_Error Atomic one-use transition. */
 	public function claim( $id, $filename = '', $lease_ttl = null ) {
 		return $this->mutate(
-			function ( &$records ) use ( $id, $filename, $lease_ttl ) {
-				$record = $this->valid_id( $id ) ? ( $records[ $id ] ?? false ) : false;
+			$id,
+			function ( &$record ) use ( $filename, $lease_ttl ) {
 				if ( ! $record || 'ready' !== $record['state'] || ! $this->current( $record ) ) {
 						return $this->denied();
 				}
@@ -197,7 +192,6 @@ final class Browser_Handoff {
 					$record['transfer_id'] = bin2hex( random_bytes( 32 ) );
 					$record['filename']    = self::filename( $filename, 'upload.bin' );
 				}
-				$records[ $id ] = $record;
 				return $record;
 			}
 		);
@@ -217,14 +211,13 @@ final class Browser_Handoff {
 			return;
 		}
 		$this->mutate(
-			function ( &$records ) use ( $id, $transfer_id, $code ) {
-				$record = $this->valid_id( $id ) ? ( $records[ $id ] ?? false ) : false;
+			$id,
+			function ( &$record ) use ( $transfer_id, $code ) {
 				if ( ! $this->principal_matches( $record ) || 'upload' !== $record['direction'] || 'claimed' !== $record['state'] || $record['transfer_id'] !== $transfer_id ) {
 					return $this->denied();
 				}
 				$record['state']            = 'upload_not_allocated';
 				$record['allocation_error'] = $code;
-				$records[ $id ]             = $record;
 				return true;
 			}
 		);
@@ -233,8 +226,8 @@ final class Browser_Handoff {
 	/** @param string $id Exact grant. @param array $receipt Actual verified lease receipt. @param string $filename Safe display name. @return bool */
 	public function finish_upload( $id, $receipt, $filename ) {
 		$result = $this->mutate(
-			function ( &$records ) use ( $id, $receipt, $filename ) {
-				$record = $this->valid_id( $id ) ? ( $records[ $id ] ?? false ) : false;
+			$id,
+			function ( &$record ) use ( $receipt, $filename ) {
 				if ( ! $this->principal_matches( $record ) || 'upload' !== $record['direction'] ||
 				$record['transfer_id'] !== $receipt['id'] || $record['purpose'] !== $receipt['purpose'] || 'verified' !== $receipt['state'] || ! $receipt['complete'] ||
 				( isset( $record['expected_bytes'] ) && $record['expected_bytes'] !== $receipt['total'] ) ||
@@ -252,7 +245,6 @@ final class Browser_Handoff {
 				$record['filename']        = self::filename( $filename, 'upload.bin' );
 				$record['expected_bytes']  = $receipt['total'];
 				$record['expected_sha256'] = $receipt['sha256'];
-				$records[ $id ]            = $record;
 				return true;
 			}
 		);
@@ -262,13 +254,12 @@ final class Browser_Handoff {
 	/** @param string $id Exact grant. @return bool Server dispatched bytes, not browser receipt. */
 	public function finish_download( $id ) {
 		$result = $this->mutate(
-			function ( &$records ) use ( $id ) {
-				$record = $this->valid_id( $id ) ? ( $records[ $id ] ?? false ) : false;
+			$id,
+			function ( &$record ) {
 				if ( ! $this->principal_matches( $record ) || 'download' !== $record['direction'] || 'claimed' !== $record['state'] ) {
 						return $this->denied();
 				}
 				$record['state'] = 'download_dispatched';
-				$records[ $id ]  = $record;
 				return true;
 			}
 		);
@@ -372,58 +363,48 @@ final class Browser_Handoff {
 
 	/** @param string $id Exact identifier. @return array|false */
 	private function find( $id ) {
-		if ( ! $this->valid_id( $id ) ) {
-			return false;
-		}
-		$records = $this->records();
-		$entry   = is_array( $records ) ? ( $records[ $id ] ?? false ) : false;
-		return is_array( $entry ) && ( $entry['id'] ?? '' ) === $id ? $entry : false;
+		$row = Browser_Handoff_Store::read( $id );
+		return is_array( $row ) ? $row['record'] : false;
 	}
 
-	/** @return array|WP_Error Fresh site-local bounded grant metadata. */
-	private function records() {
-		global $wpdb;
-		// Read the authoritative site-local option under the same DB context;
-		// a stale external cache must never revive a claimed grant.
-		$raw = $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", self::OPTION ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Security-critical one-use state.
-		if ( '' !== $wpdb->last_error ) {
-			return $this->unknown();
-		}
-		$records = null === $raw ? array() : maybe_unserialize( $raw );
-		return is_array( $records ) ? $records : $this->unknown();
+	/** @param string $id Exact handoff. @param callable $transition Exact state change. @return mixed|WP_Error */
+	private function mutate( $id, $transition ) {
+		return $this->with_admission(
+			function ( $ready ) use ( $id, $transition ) {
+				$row = Browser_Handoff_Store::read( $id );
+				if ( is_wp_error( $row ) ) {
+					return $row;
+				}
+				if ( ! $row || ! $ready() ) {
+					return $this->denied();
+				}
+				$record = $row['record'];
+				$result = $transition( $record );
+				if ( is_wp_error( $result ) ) {
+					return $result;
+				}
+				return Browser_Handoff_Store::replace( $row, $record, $ready ) ? $result : $this->unknown();
+			}
+		);
 	}
 
-	/** @param callable $transition Exact state change. @return mixed|WP_Error */
-	private function mutate( $transition ) {
-		$origin = ( new Administration_Access( $this->permissions ) )->context();
+	/** @param callable $operation Exact site-local operation. @return mixed|WP_Error */
+	private function with_admission( $operation ) {
+		$access = new Administration_Access( $this->permissions );
+		$origin = $access->context();
 		$lock   = Admission_Lock::acquire( 'handoff' );
 		if ( ! $lock ) {
 			return new WP_Error( 'handoff_busy', __( 'Temporary file handoff state is busy; no new action was started.', 'wp-ai-bridge' ) );
 		}
 		try {
-			$access  = new Administration_Access( $this->permissions );
-			$records = $this->records();
-			if ( is_wp_error( $records ) || ! $access->same_context( $origin ) ) {
-				return $this->unknown();
-			}
-			$before = $records;
-			$result = $transition( $records );
-			if ( is_wp_error( $result ) ) {
-				return $result;
-			}
-			if ( ! $lock->is_owned() || ! $access->same_context( $origin ) ) {
-				return $this->unknown();
-			}
-			if ( $before !== $records ) {
-				wp_cache_delete( self::OPTION, 'options' );
-				wp_cache_delete( 'notoptions', 'options' );
-				Hook_Dispatch_Recovery::run(
-					static function () use ( $records ) {
-						update_option( self::OPTION, $records, false );
-					}
-				);
-			}
-			return $lock->is_owned() && $access->same_context( $origin ) && $records === $this->records() ? $result : $this->unknown();
+			$ready = static function () use ( $lock, $access, $origin ) {
+				return $lock->is_owned() && $access->same_context( $origin );
+			};
+			return Hook_Dispatch_Recovery::run(
+				function () use ( $operation, $ready ) {
+					return $ready() ? $operation( $ready ) : $this->unknown();
+				}
+			);
 		} catch ( \Throwable $error ) {
 			return $this->unknown();
 		} finally {
