@@ -211,7 +211,7 @@ docs/           architecture, security, operation contracts and developer guides
 
 ### Pinned published-predecessor ZIP upgrade regression
 
-The checked-in runner `bin/run-published-upgrade.sh` pins the genuine published **v0.7.4** predecessor used to qualify v0.8.0. The URL, checksum and expected predecessor version in that runner and its fixture are authoritative. Before qualifying a new release, align the pin with the actual latest published predecessor; do not change the historical release/tag or infer an installed upgrade from CI. Run Core's normal replacement operation:
+The checked-in runner `bin/run-published-upgrade.sh` pins the genuine published **v0.8.0** predecessor used to qualify v0.8.1. The URL, checksum and expected predecessor version in that runner and its fixture are authoritative. Before qualifying a new release, align the pin with the actual latest published predecessor; do not change the historical release/tag or infer an installed upgrade from CI. Run Core's normal replacement operation:
 
 ```bash
 bash bin/run-published-upgrade.sh 6.9-php8.4-apache

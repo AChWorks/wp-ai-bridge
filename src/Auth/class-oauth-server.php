@@ -30,6 +30,7 @@ final class OAuth_Server {
 	const ACCESS_TTL           = 3600;
 	const REFRESH_TTL          = 2592000;
 	const REFRESH_RECOVERY_TTL = 60;
+	const RECOVERY_GRANT       = 'urn:wp-ai-bridge:grant:refresh-recovery';
 
 	// Retained for direct-ChatGPT test/runtime compatibility.
 	const CLIENT_METADATA_CACHE = 'wpai_oauth_chatgpt_cimd_ok';
@@ -333,7 +334,7 @@ final class OAuth_Server {
 		if ( 'authorization_code' === $grant_type ) {
 			return $this->exchange_authorization_code( $request, $profile );
 		}
-		if ( 'refresh_token' === $grant_type ) {
+		if ( 'refresh_token' === $grant_type || self::RECOVERY_GRANT === $grant_type ) {
 			return $this->exchange_refresh_token( $request, $profile );
 		}
 		return $this->oauth_error( 'unsupported_grant_type', 'Supported grant types are authorization_code and refresh_token.' );
@@ -618,6 +619,15 @@ final class OAuth_Server {
 			return $this->oauth_error( 'invalid_target', 'The OAuth resource is invalid.' );
 		}
 
+		$operation = $request->get_param( 'wpai_refresh_id' );
+		if ( null !== $operation && ( ! is_string( $operation ) || 1 !== preg_match( '/^[a-f0-9]{64}$/D', $operation ) ) ) {
+			return $this->oauth_error( 'invalid_request', 'Invalid refresh operation identity.' );
+		}
+		$operation = (string) $operation;
+		if ( self::RECOVERY_GRANT === $request->get_param( 'grant_type' ) && '' === $operation ) {
+			return $this->oauth_error( 'invalid_request', 'An identified refresh operation is required.' );
+		}
+
 		$recovery_id = $this->store->acquire_refresh_lock( $refresh_token );
 		if ( false === $recovery_id ) {
 			return $this->oauth_error( 'temporarily_unavailable', 'The refresh exchange could not be serialized safely. Retry the exact request.' );
@@ -626,6 +636,9 @@ final class OAuth_Server {
 		try {
 			$recovery = $this->store->read_refresh_recovery( $refresh_token );
 			if ( is_array( $recovery ) ) {
+				if ( ! hash_equals( $recovery['operation_id'] ?? '', $operation ) ) {
+					return $this->oauth_error( 'invalid_grant', 'Refresh operation mismatch.' );
+				}
 				return $this->recover_refresh_token_response( $request, $refresh_token, $client_id, $resource, $recovery );
 			}
 
@@ -646,7 +659,8 @@ final class OAuth_Server {
 				$claims,
 				self::ACCESS_TTL,
 				self::REFRESH_TTL,
-				self::REFRESH_RECOVERY_TTL
+				'' === $operation ? self::REFRESH_RECOVERY_TTL : OAuth_Store::IDENTIFIED_RECOVERY_TTL,
+				$operation
 			);
 			if ( is_wp_error( $recovery ) ) {
 				return $this->oauth_error( 'temporarily_unavailable', 'The refresh successor could not be staged safely.' );
@@ -694,7 +708,8 @@ final class OAuth_Server {
 			$this->store->cancel_refresh_recovery( $refresh_token, $recovery, false );
 			return $this->oauth_error( 'invalid_grant', 'The refresh successor is no longer valid.' );
 		}
-		if ( ! $this->store->consume_refresh_recovery( $refresh_token ) ) {
+		// Identified retries reuse the immutable envelope without extending its expiry.
+		if ( empty( $recovery['operation_id'] ) && ! $this->store->consume_refresh_recovery( $refresh_token ) ) {
 			return $this->oauth_error( 'temporarily_unavailable', 'The one-shot refresh recovery allowance could not be consumed safely.' );
 		}
 		return $this->refresh_recovery_response( $recovery );

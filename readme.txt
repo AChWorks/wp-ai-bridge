@@ -2,7 +2,7 @@
 Tags: ai, mcp, abilities, oauth, administration
 Requires at least: 6.9
 Tested up to: 7.1
-Stable tag: 0.8.0
+Stable tag: 0.8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -78,6 +78,10 @@ WordPress.org may be contacted by WordPress Core for its own routine plugin/them
 WP AI Bridge retains private Workspace data and bounded activity metadata on the WordPress installation. OAuth tokens, connection approvals and revocation remain WordPress-controlled. See the project's Security and OAuth documentation for retention, revocation and advanced permissions.
 
 == Changelog ==
+
+= 0.8.1 =
+* Recover identified OAuth renewals for up to 15 minutes with a fresh authenticated request. Existing clients retain one-shot recovery.
+* Revoke staged successor tokens if rotation was interrupted before the source was consumed.
 
 = 0.8.0 =
 * Add native Additional CSS, Site Editor templates/parts and Global Styles, registered/managed patterns, scoped object-cache operations and independent native draft duplication.
