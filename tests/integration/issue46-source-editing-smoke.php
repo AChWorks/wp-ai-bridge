@@ -431,46 +431,53 @@ try {
 	update_option( 'siteurl', 'http://wordpress', false );
 	update_option( 'home', 'http://wordpress', false );
 
-	$active_candidate = str_replace( "'original'", "'active-valid'", $plugin_original );
-	$active_preview   = $preview->execute( array_merge( $target, array( 'candidate' => $active_candidate ) ) );
-	wpai_issue46_assert( ! is_wp_error( $active_preview ) && true === $active_preview['runtime_validation_required'], 'Active PHP preview did not require runtime validation.' );
-	$active_apply = $apply->execute(
-		array_merge(
-			$target,
-			array(
-				'candidate'        => $active_candidate,
-				'preimage_sha256'  => $active_preview['preimage_sha256'],
-				'candidate_sha256' => $active_preview['candidate_sha256'],
-				'candidate_id'     => $active_preview['candidate_id'],
+	// The disposable site was installed over HTTPS. Its Compose loopback
+	// listens on HTTP only. Keep both Core probes on that exact origin.
+	$original_force_ssl = force_ssl_admin( false );
+	try {
+		$active_candidate = str_replace( "'original'", "'active-valid'", $plugin_original );
+		$active_preview   = $preview->execute( array_merge( $target, array( 'candidate' => $active_candidate ) ) );
+		wpai_issue46_assert( ! is_wp_error( $active_preview ) && true === $active_preview['runtime_validation_required'], 'Active PHP preview did not require runtime validation.' );
+		$active_apply = $apply->execute(
+			array_merge(
+				$target,
+				array(
+					'candidate'        => $active_candidate,
+					'preimage_sha256'  => $active_preview['preimage_sha256'],
+					'candidate_sha256' => $active_preview['candidate_sha256'],
+					'candidate_id'     => $active_preview['candidate_id'],
+				)
 			)
-		)
-	);
-	wpai_issue46_assert( ! is_wp_error( $active_apply ) && 'success' === $active_apply['outcome'] && true === $active_apply['control_plane_risk'], 'Valid active plugin source edit did not pass runtime validation.' );
+		);
+		wpai_issue46_assert( ! is_wp_error( $active_apply ) && 'success' === $active_apply['outcome'] && true === $active_apply['control_plane_risk'], 'Valid active plugin source edit did not pass runtime validation.' );
 
-	$fatal_candidate = "<?php\n/* Plugin Name: WPNB Source Fixture */\nthrow new RuntimeException('wpnb issue46 runtime fatal');\n";
-	$fatal_preview   = $preview->execute( array_merge( $target, array( 'candidate' => $fatal_candidate ) ) );
-	wpai_issue46_assert( ! is_wp_error( $fatal_preview ), 'Parse-valid runtime-fatal candidate failed preview unexpectedly.' );
-	// Integration mutates through the separate WP-CLI container while runtime validation boots through Apache.
-	// Wait past the image's OPcache revalidation interval so Apache cannot reuse the immediately prior valid fixture.
-	$opcache_revalidate_freq = max( 0, (int) ini_get( 'opcache.revalidate_freq' ) );
-	if ( $opcache_revalidate_freq > 0 ) {
-		sleep( $opcache_revalidate_freq + 1 );
-	}
-	$before_fatal = file_get_contents( $plugin_file );
-	$fatal_apply  = $apply->execute(
-		array_merge(
-			$target,
-			array(
-				'candidate'        => $fatal_candidate,
-				'preimage_sha256'  => $fatal_preview['preimage_sha256'],
-				'candidate_sha256' => $fatal_preview['candidate_sha256'],
-				'candidate_id'     => $fatal_preview['candidate_id'],
+		$fatal_candidate = "<?php\n/* Plugin Name: WPNB Source Fixture */\nthrow new RuntimeException('wpnb issue46 runtime fatal');\n";
+		$fatal_preview   = $preview->execute( array_merge( $target, array( 'candidate' => $fatal_candidate ) ) );
+		wpai_issue46_assert( ! is_wp_error( $fatal_preview ), 'Parse-valid runtime-fatal candidate failed preview unexpectedly.' );
+		// Integration mutates through the separate WP-CLI container while runtime validation boots through Apache.
+		// Wait past the image's OPcache revalidation interval so Apache cannot reuse the immediately prior valid fixture.
+		$opcache_revalidate_freq = max( 0, (int) ini_get( 'opcache.revalidate_freq' ) );
+		if ( $opcache_revalidate_freq > 0 ) {
+			sleep( $opcache_revalidate_freq + 1 );
+		}
+		$before_fatal = file_get_contents( $plugin_file );
+		$fatal_apply  = $apply->execute(
+			array_merge(
+				$target,
+				array(
+					'candidate'        => $fatal_candidate,
+					'preimage_sha256'  => $fatal_preview['preimage_sha256'],
+					'candidate_sha256' => $fatal_preview['candidate_sha256'],
+					'candidate_id'     => $fatal_preview['candidate_id'],
+				)
 			)
-		)
-	);
-	wpai_issue46_assert( is_wp_error( $fatal_apply ) && 'source_runtime_validation_failed' === $fatal_apply->get_error_code(), 'Runtime-fatal active plugin edit was not rejected.' );
-	wpai_issue46_assert( $before_fatal === file_get_contents( $plugin_file ), 'Runtime validation failure did not restore exact active-plugin preimage.' );
-	wpai_issue46_assert( false === get_option( Source_Editing_Abilities::RECOVERY_OPTION, false ), 'Verified runtime restoration left recovery material behind.' );
+		);
+		wpai_issue46_assert( is_wp_error( $fatal_apply ) && 'source_runtime_validation_failed' === $fatal_apply->get_error_code(), 'Runtime-fatal active plugin edit was not rejected.' );
+		wpai_issue46_assert( $before_fatal === file_get_contents( $plugin_file ), 'Runtime validation failure did not restore exact active-plugin preimage.' );
+		wpai_issue46_assert( false === get_option( Source_Editing_Abilities::RECOVERY_OPTION, false ), 'Verified runtime restoration left recovery material behind.' );
+	} finally {
+		force_ssl_admin( $original_force_ssl );
+	}
 
 	deactivate_plugins( $plugin, true );
 	file_put_contents( $plugin_file, $plugin_original );
