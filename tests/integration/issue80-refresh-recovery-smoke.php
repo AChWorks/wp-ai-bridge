@@ -210,7 +210,7 @@ try {
 	wpai_issue80_assert( false === $store->read( OAuth_Store::TYPE_REFRESH, $idle_old, false, $client_b ), 'Cache-independent refresh grant accepted a different client.' );
 	$idle_response = wpai_issue80_token_request( $oauth, $client_a, $key_a, $idle_old, $resource );
 	wpai_issue80_assert( 200 === $idle_response->get_status(), 'Idle 30-day grant failed a fresh authenticated rotation after cache eviction.' );
-	$idle_data = wpai_issue80_data( $idle_response );
+	$idle_data      = wpai_issue80_data( $idle_response );
 	$issued_pairs[] = $idle_data;
 	wpai_issue80_assert( false === $store->read( OAuth_Store::TYPE_REFRESH, $idle_old, false, $client_a ), 'Rotated idle source refresh grant remained usable.' );
 	$idle_successor_parts = explode( '.', $idle_data['refresh_token'] );
@@ -223,10 +223,10 @@ try {
 
 	// An existing transient-backed grant still valid during upgrade must
 	// migrate in place and survive the next cache flush without re-consent.
-	$legacy_token   = wpai_issue80_seed_refresh( $store, $user_id, $client_a, $revision, $resource );
-	$legacy_parts   = explode( '.', $legacy_token );
-	$legacy_key     = 'wpai_oauth_refresh_' . $legacy_parts[1];
-	$legacy_claims  = get_option( $legacy_key, false );
+	$legacy_token  = wpai_issue80_seed_refresh( $store, $user_id, $client_a, $revision, $resource );
+	$legacy_parts  = explode( '.', $legacy_token );
+	$legacy_key    = 'wpai_oauth_refresh_' . $legacy_parts[1];
+	$legacy_claims = get_option( $legacy_key, false );
 	delete_option( $legacy_key );
 	set_transient( $legacy_key, $legacy_claims, 300 );
 	wpai_issue80_assert( is_array( $store->read( OAuth_Store::TYPE_REFRESH, $legacy_token, false, $client_a ) ), 'Valid legacy transient grant failed to migrate.' );
@@ -235,9 +235,27 @@ try {
 	wpai_issue80_assert( is_array( $store->read( OAuth_Store::TYPE_REFRESH, $legacy_token, false, $client_a ) ), 'Migrated legacy grant disappeared after cache flush.' );
 	wpai_issue80_assert( $store->revoke( $legacy_token, $client_a ) && false === $store->read( OAuth_Store::TYPE_REFRESH, $legacy_token, false, $client_a ), 'Migrated legacy grant could not be revoked or was revived.' );
 
+	// Simulate lost initial and recovery responses. Every delivery needs a new JWT.
+	$source     = wpai_issue80_seed_refresh( $store, $user_id, $client_a, $revision, $resource );
+	$identified = array( 'wpai_refresh_id' => hash( 'sha256', 'fixture' ) );
+	$late       = array( 'grant_type' => OAuth_Server::RECOVERY_GRANT ) + $identified;
+	$pair       = wpai_issue80_data( wpai_issue80_token_request( $oauth, $client_a, $key_a, $source, $resource, $identified ) );
+	$state      = $store->read_refresh_recovery( $source );
+	wpai_issue80_assert( isset( $pair['refresh_token'] ) && 900 === $state['expires_at'] - $state['created_at'], 'Identified recovery lifetime failed.' );
+	foreach ( array( array(), array( 'wpai_refresh_id' => str_repeat( 'a', 64 ) ), array( 'wpai_refresh_id' => 'bad' ), array( 'grant_type' => OAuth_Server::RECOVERY_GRANT ) ) as $bad ) {
+		wpai_issue80_assert( 400 === wpai_issue80_token_request( $oauth, $client_a, $key_a, $source, $resource, $bad )->get_status(), 'Mismatched operation accepted.' );
+	}
+	foreach ( array( $identified, $late, $late ) as $delivery ) {
+		wpai_issue80_assert( $pair === wpai_issue80_data( wpai_issue80_token_request( $oauth, $client_a, $key_a, $source, $resource, $delivery ) ), 'Different successor on redelivery.' );
+		wpai_issue80_assert( $state === $store->read_refresh_recovery( $source ), 'Recovery modified the committed state.' );
+	}
+	$store->revoke( $pair['refresh_token'], $client_a );
+	wpai_issue80_assert( wpai_issue80_error_is( wpai_issue80_token_request( $oauth, $client_a, $key_a, $source, $resource, $late ), 'invalid_grant' ), 'Revoked successor returned.' );
+	$issued_pairs[] = $pair;
+
 	// Normal rotation commits exactly one successor generation and consumes the old token.
 	$old             = wpai_issue80_seed_refresh( $store, $user_id, $client_a, $revision, $resource );
-	$first_assertion = wpai_issue80_assertion( $client_a, $oauth->token_endpoint_url(), $key_a, 'issue80-first-assertion' );
+	$first_assertion = wpai_issue80_assertion( $client_a, $oauth->token_endpoint_url(), $key_a, 'issue80-first-' . wp_generate_uuid4() );
 	$first           = wpai_issue80_token_request( $oauth, $client_a, $key_a, $old, $resource, array(), $first_assertion );
 	wpai_issue80_assert( 200 === $first->get_status(), 'Issue #80 normal refresh rotation failed.' );
 	$first_data = wpai_issue80_data( $first );

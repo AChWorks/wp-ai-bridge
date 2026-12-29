@@ -23,6 +23,7 @@ final class OAuth_Store {
 
 	const REFRESH_RECOVERY_VERSION = 1;
 	const REFRESH_RECOVERY_TTL_MAX = 120;
+	const IDENTIFIED_RECOVERY_TTL  = 900;
 	const REFRESH_LOCK_TIMEOUT     = 5;
 
 	const REFRESH_RECOVERY_PREFIX = 'wpai_oauth_refresh_recovery_';
@@ -224,6 +225,14 @@ final class OAuth_Store {
 		$this->release_refresh_lock_id( $recovery_id );
 	}
 
+	/** @param string $operation_id Exact operation. @param int $seconds Lifetime. @return bool */
+	private static function valid_recovery_lifetime( $operation_id, $seconds ) {
+		if ( '' === $operation_id ) {
+			return $seconds <= self::REFRESH_RECOVERY_TTL_MAX;
+		}
+		return is_string( $operation_id ) && 1 === preg_match( '/^[a-f0-9]{64}$/D', $operation_id ) && $seconds <= self::IDENTIFIED_RECOVERY_TTL;
+	}
+
 	/**
 	 * Reads one authenticated short-lived refresh recovery envelope.
 	 *
@@ -264,9 +273,10 @@ final class OAuth_Store {
 	 * @param int                 $access_ttl    Access-token lifetime.
 	 * @param int                 $refresh_ttl   Successor refresh-token lifetime.
 	 * @param int                 $recovery_ttl  Retry recovery lifetime.
+	 * @param string              $operation_id Optional operation binding.
 	 * @return array<string,mixed>|\WP_Error Recovery payload or storage error.
 	 */
-	public function stage_refresh_recovery( $refresh_token, array $claims, $access_ttl, $refresh_ttl, $recovery_ttl ) {
+	public function stage_refresh_recovery( $refresh_token, array $claims, $access_ttl, $refresh_ttl, $recovery_ttl, $operation_id = '' ) {
 		$recovery_id  = $this->refresh_recovery_id( $refresh_token );
 		$access_ttl   = max( 1, (int) $access_ttl );
 		$refresh_ttl  = max( 1, (int) $refresh_ttl );
@@ -274,7 +284,7 @@ final class OAuth_Store {
 		if (
 			false === $recovery_id ||
 			$recovery_ttl < 1 ||
-			$recovery_ttl > self::REFRESH_RECOVERY_TTL_MAX ||
+			! self::valid_recovery_lifetime( $operation_id, $recovery_ttl ) ||
 			! $this->refresh_lock_is_owned( $recovery_id )
 		) {
 			return new \WP_Error( 'oauth_refresh_recovery_unavailable', 'Refresh recovery state could not be staged safely.' );
@@ -298,6 +308,7 @@ final class OAuth_Store {
 		$payload = array(
 			'version'            => self::REFRESH_RECOVERY_VERSION,
 			'phase'              => 'prepared',
+			'operation_id'       => $operation_id,
 			'recovery_id'        => $recovery_id,
 			'created_at'         => $now,
 			'expires_at'         => $now + $recovery_ttl,
@@ -769,7 +780,7 @@ final class OAuth_Store {
 			return false;
 		}
 		$remaining = (int) $payload['expires_at'] - time();
-		if ( $remaining < 1 || $remaining > self::REFRESH_RECOVERY_TTL_MAX ) {
+		if ( $remaining < 1 || $remaining > self::IDENTIFIED_RECOVERY_TTL ) {
 			return false;
 		}
 		$envelope = $this->encrypt_refresh_recovery( $recovery_id, $payload );
@@ -873,7 +884,7 @@ final class OAuth_Store {
 			! isset( $payload['created_at'], $payload['expires_at'], $payload['access_expires_at'], $payload['refresh_expires_at'] ) ||
 			(int) $payload['created_at'] < 1 ||
 			(int) $payload['expires_at'] <= (int) $payload['created_at'] ||
-			(int) $payload['expires_at'] - (int) $payload['created_at'] > self::REFRESH_RECOVERY_TTL_MAX ||
+			! self::valid_recovery_lifetime( $payload['operation_id'] ?? '', (int) $payload['expires_at'] - (int) $payload['created_at'] ) ||
 			(int) $payload['access_expires_at'] <= (int) $payload['created_at'] ||
 			(int) $payload['refresh_expires_at'] <= (int) $payload['created_at'] ||
 			! isset( $payload['claims'] ) || ! is_array( $payload['claims'] ) ||
