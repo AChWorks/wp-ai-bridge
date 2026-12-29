@@ -220,6 +220,9 @@ try {
 	wpai199n_error( wpai199nw_call( $large_request ), 'Oversized inline native document bypassed current request policy.' );
 	wpai199n_assert( false === get_option( $names[3] ), 'Rejected inline document partially changed a native target.' );
 	$source = wpai199nw_stage( $document['json'] );
+	// The production client sends only the staged descriptor in a new request.
+	// Release the inline copy before exercising the real observation budget.
+	unset( $document['json'], $large_request['value_source'] );
 	$inputs[] = $source['transfer_id'];
 	$input_api = new Native_Option_Inputs( new Permissions( $settings ), 'site' );
 	$other_user = wp_insert_user( array( 'user_login' => $prefix . '_other', 'user_pass' => wp_generate_password( 32 ), 'role' => 'administrator' ) );
@@ -244,7 +247,9 @@ try {
 	$large_request['operation_id'] .= '-staged';
 	$large_request['value_source'] = $source;
 	$large_result = wpai199nw_returned( wpai199nw_call( $large_request ), true );
-	wpai199n_assert( $large === get_option( $names[3] ) && hash( 'sha256', $large ) === hash( 'sha256', get_option( $names[3] ) ) && $document['sha256'] === $large_result['receipt']['observed_after_sha256'], 'Full staged native value or observed identity was truncated/changed.' );
+	wpai199n_assert( $large === get_option( $names[3] ) && hash( 'sha256', $large ) === hash( 'sha256', get_option( $names[3] ) ), 'Staged native value changed.' );
+	wpai199n_assert( $large_result['receipt']['observed_after_available'], 'Native observation unavailable: ' . $large_result['receipt']['observation_error'] );
+	wpai199n_assert( $document['sha256'] === $large_result['receipt']['observed_after_sha256'], 'Staged native observation hash changed.' );
 	wpai199n_ok( wpai199nw_call( array( 'action' => 'input_release', 'scope' => 'site', 'transfer_id' => $source['transfer_id'] ) ), 'Native input release failed.' );
 	$inputs = array();
 	$released_request = $large_request;
