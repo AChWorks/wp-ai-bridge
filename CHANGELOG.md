@@ -2,6 +2,12 @@
 
 All notable public changes are documented here.
 
+## 0.8.1
+
+- Recover the same encrypted OAuth response for up to 15 minutes when the client supplies a matching operation ID and a fresh signed assertion. Preserve the previous one-shot behavior for other clients.
+- Cancel staged successors on revocation even when the worker stopped between staging and source consumption.
+- Test the published v0.8.0 upgrade and keep staged option and active plugin loopback checks independent of disposable CLI state.
+
 ## 0.8.0
 
 - Add native Additional CSS read/replace/reset, Site Editor template and part inventory/customization/reset, and Global Styles read/update/reset with explicit state preconditions and native readback.
