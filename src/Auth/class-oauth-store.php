@@ -226,7 +226,7 @@ final class OAuth_Store {
 	}
 
 	/** @param string $operation_id Exact operation. @param int $seconds Lifetime. @return bool */
-	private static function valid_recovery_lifetime( $operation_id, $seconds ) {
+	private function valid_recovery_lifetime( $operation_id, $seconds ) {
 		if ( '' === $operation_id ) {
 			return $seconds <= self::REFRESH_RECOVERY_TTL_MAX;
 		}
@@ -284,7 +284,7 @@ final class OAuth_Store {
 		if (
 			false === $recovery_id ||
 			$recovery_ttl < 1 ||
-			! self::valid_recovery_lifetime( $operation_id, $recovery_ttl ) ||
+			! $this->valid_recovery_lifetime( $operation_id, $recovery_ttl ) ||
 			! $this->refresh_lock_is_owned( $recovery_id )
 		) {
 			return new \WP_Error( 'oauth_refresh_recovery_unavailable', 'Refresh recovery state could not be staged safely.' );
@@ -610,6 +610,23 @@ final class OAuth_Store {
 			}
 			try {
 				$current = $this->read_artifact_record( $type, $selector );
+				// Rotation can stop between staging successors and consuming this
+				// source, or consume it while revocation waits for the source lock.
+				if ( self::TYPE_REFRESH === $type ) {
+					$own = $this->read_refresh_recovery( $token );
+					if ( is_array( $own ) ) {
+						if ( ! $this->recovery_client_matches( $own, $expected_client_id ) ) {
+							return false;
+						}
+						$this->cancel_refresh_recovery( $token, $own, true );
+						if ( false !== get_transient( $this->refresh_recovery_key( $source_recovery_id ) ) ) {
+							return false;
+						}
+						if ( false === $current ) {
+							return true;
+						}
+					}
+				}
 				if ( ! is_array( $current ) || empty( $current['secret_hash'] ) || ! hash_equals( (string) $current['secret_hash'], $this->hash_secret( $secret ) ) ) {
 					return false;
 				}
@@ -884,7 +901,7 @@ final class OAuth_Store {
 			! isset( $payload['created_at'], $payload['expires_at'], $payload['access_expires_at'], $payload['refresh_expires_at'] ) ||
 			(int) $payload['created_at'] < 1 ||
 			(int) $payload['expires_at'] <= (int) $payload['created_at'] ||
-			! self::valid_recovery_lifetime( $payload['operation_id'] ?? '', (int) $payload['expires_at'] - (int) $payload['created_at'] ) ||
+			! $this->valid_recovery_lifetime( $payload['operation_id'] ?? '', (int) $payload['expires_at'] - (int) $payload['created_at'] ) ||
 			(int) $payload['access_expires_at'] <= (int) $payload['created_at'] ||
 			(int) $payload['refresh_expires_at'] <= (int) $payload['created_at'] ||
 			! isset( $payload['claims'] ) || ! is_array( $payload['claims'] ) ||

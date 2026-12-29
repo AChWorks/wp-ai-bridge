@@ -141,12 +141,13 @@ function wpai_issue80_check_oauth_store_db_confinement( $source, $require_full_s
 		'REFRESH_LOCK_TIMEOUT'             => 1,
 		'REFRESH_RECOVERY_CLAIM'           => 8,
 		'REFRESH_RECOVERY_PREFIX'          => 1,
-		'REFRESH_RECOVERY_TTL_MAX'         => 3,
+		'REFRESH_RECOVERY_TTL_MAX'         => 1,
+		'IDENTIFIED_RECOVERY_TTL'          => 2,
 		'REFRESH_RECOVERY_VERSION'         => 4,
 		'TYPE_ACCESS'                      => 11,
 		'TYPE_CODE'                        => 3,
 		'TYPE_CONSENT'                     => 2,
-		'TYPE_REFRESH'                     => 20,
+		'TYPE_REFRESH'                     => 21,
 	);
 
 	$allowed_calls = array(

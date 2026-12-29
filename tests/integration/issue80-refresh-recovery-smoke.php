@@ -235,6 +235,29 @@ try {
 	wpai_issue80_assert( is_array( $store->read( OAuth_Store::TYPE_REFRESH, $legacy_token, false, $client_a ) ), 'Migrated legacy grant disappeared after cache flush.' );
 	wpai_issue80_assert( $store->revoke( $legacy_token, $client_a ) && false === $store->read( OAuth_Store::TYPE_REFRESH, $legacy_token, false, $client_a ), 'Migrated legacy grant could not be revoked or was revived.' );
 
+	// A crash can leave both the old source and the committed successor live.
+	foreach ( array( false, true ) as $consume_during_lock ) {
+		$source    = wpai_issue80_seed_refresh( $store, $user_id, $client_a, $revision, $resource );
+		$lock      = $store->acquire_refresh_lock( $source );
+		$operation = hash( 'sha256', 'interrupted' );
+		$staged    = $store->stage_refresh_recovery( $source, $store->read( OAuth_Store::TYPE_REFRESH, $source ), OAuth_Server::ACCESS_TTL, OAuth_Server::REFRESH_TTL, 900, $operation );
+		$store->release_refresh_lock( $lock );
+		if ( $consume_during_lock ) {
+			// Model source consumption between the pre-lock lookup and locked re-read.
+			$parsed  = ( new ReflectionMethod( OAuth_Store::class, 'parse' ) )->invoke( $store, OAuth_Store::TYPE_REFRESH, $source );
+			$option  = 'wpai_oauth_' . OAuth_Store::TYPE_REFRESH . '_' . $parsed[0];
+			$consume = static function ( $value ) use ( $option, &$consume ) {
+				remove_filter( 'option_' . $option, $consume );
+				delete_option( $option );
+				return $value;
+			};
+			add_filter( 'option_' . $option, $consume );
+		}
+		wpai_issue80_assert( is_array( $staged ) && $store->revoke( $source, $client_a ), 'Interrupted rotation revocation failed.' );
+		wpai_issue80_assert( false === $store->read_refresh_recovery( $source ) && false === $store->read( OAuth_Store::TYPE_ACCESS, $staged['access_token'] ) && false === $store->read( OAuth_Store::TYPE_REFRESH, $staged['refresh_token'] ), 'Interrupted rotation successors survived revocation.' );
+		wpai_issue80_assert( wpai_issue80_error_is( wpai_issue80_token_request( $oauth, $client_a, $key_a, $source, $resource, array( 'wpai_refresh_id' => $operation ) ), 'invalid_grant' ), 'Interrupted operation recovered after revocation.' );
+	}
+
 	// Simulate lost initial and recovery responses. Every delivery needs a new JWT.
 	$source     = wpai_issue80_seed_refresh( $store, $user_id, $client_a, $revision, $resource );
 	$identified = array( 'wpai_refresh_id' => hash( 'sha256', 'fixture' ) );
